@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_tree": 1,
+ "nsm_parent_field": "parent_property_unit",
+ "field_order": [
+  "naming_series",
+  "unit_name",
+  "node_type",
+  "is_group",
+  "parent_property_unit",
+  "community",
+  "column_break_1",
+  "floor",
+  "building_code",
+  "section_break_1",
+  "area",
+  "status"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Series",
+   "label": "编号系列",
+   "options": "UNIT-.####"
+  },
+  {
+   "fieldname": "unit_name",
+   "fieldtype": "Data",
+   "label": "单元名称",
+   "reqd": 1
+  },
+  {
+   "fieldname": "node_type",
+   "fieldtype": "Select",
+   "label": "节点类型",
+   "options": "Project Group\nCommunity Group\nBuilding Group\nHouse\nParking\nStorage\nShop",
+   "reqd": 1
+  },
+  {
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "是否分组节点",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parent_property_unit",
+   "fieldtype": "Link",
+   "label": "上级节点",
+   "options": "Property Unit"
+  },
+  {
+   "fieldname": "community",
+   "fieldtype": "Link",
+   "label": "所属小区",
+   "options": "Community"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "floor",
+   "fieldtype": "Int",
+   "label": "楼层"
+  },
+  {
+   "fieldname": "building_code",
+   "fieldtype": "Data",
+   "label": "楼栋代号"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Float",
+   "label": "面积(㎡)"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "状态",
+   "options": "Active\nInactive",
+   "default": "Active",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Property",
+ "name": "Property Unit",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "unit_name",
+ "track_changes": 1
+}

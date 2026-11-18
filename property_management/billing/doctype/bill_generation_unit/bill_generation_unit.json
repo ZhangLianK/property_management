@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "property_unit",
+  "bill_to_party",
+  "bill",
+  "status"
+ ],
+ "fields": [
+  {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "物业单元",
+   "options": "Property Unit"
+  },
+  {
+   "fieldname": "bill_to_party",
+   "fieldtype": "Link",
+   "label": "收费对象",
+   "options": "Bill To Party"
+  },
+  {
+   "fieldname": "bill",
+   "fieldtype": "Link",
+   "label": "账单",
+   "options": "Bill"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "状态",
+   "options": "Pending\nGenerated\nSkipped",
+   "default": "Pending"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill Generation Unit",
+ "owner": "Administrator",
+ "permissions": []
+}

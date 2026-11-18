@@ -1,0 +1,40 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "detail_type",
+  "detail_value",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "detail_type",
+   "fieldtype": "Select",
+   "label": "信息类型",
+   "options": "车位类型\n车牌号\n其他",
+   "reqd": 1
+  },
+  {
+   "fieldname": "detail_value",
+   "fieldtype": "Data",
+   "label": "内容",
+   "reqd": 1
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "备注"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Property",
+ "name": "Parking Detail",
+ "owner": "Administrator",
+ "permissions": []
+}

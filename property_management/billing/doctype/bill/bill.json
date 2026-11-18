@@ -1,0 +1,142 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "field_order": [
+  "naming_series",
+  "bill_to_party",
+  "property_unit",
+  "period_start",
+  "period_end",
+  "column_break_1",
+  "due_date",
+  "bill_status",
+  "total_amount",
+  "paid_amount",
+  "balance_amount",
+  "section_break_1",
+  "details",
+  "section_break_2",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Series",
+   "label": "编号系列",
+   "options": "BILL-.####"
+  },
+  {
+   "fieldname": "bill_to_party",
+   "fieldtype": "Link",
+   "label": "收费对象",
+   "options": "Bill To Party",
+   "reqd": 1
+  },
+  {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "物业单元",
+   "options": "Property Unit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "账期开始",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "账期结束",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "到期日"
+  },
+  {
+   "fieldname": "bill_status",
+   "fieldtype": "Select",
+   "label": "账单状态",
+   "options": "Unpaid\nPartial\nPaid\nOverdue",
+   "default": "Unpaid",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "总金额",
+   "read_only": 1
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "已付金额",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "balance_amount",
+   "fieldtype": "Currency",
+   "label": "待付金额",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "收费明细"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Table",
+   "label": "明细列表",
+   "options": "Bill Detail"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "备注"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

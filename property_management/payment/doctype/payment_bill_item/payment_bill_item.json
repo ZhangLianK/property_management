@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "bill",
+  "bill_to_party",
+  "property_unit",
+  "period_start",
+  "period_end",
+  "total_amount",
+  "balance_amount",
+  "write_off_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "bill",
+   "fieldtype": "Link",
+   "label": "账单",
+   "options": "Bill",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bill_to_party",
+   "fieldtype": "Link",
+   "label": "收费对象",
+   "options": "Bill To Party",
+   "read_only": 1
+  },
+  {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "物业单元",
+   "options": "Property Unit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "账期开始",
+   "read_only": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "账期结束",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "账单总额",
+   "read_only": 1
+  },
+  {
+   "fieldname": "balance_amount",
+   "fieldtype": "Currency",
+   "label": "待付金额",
+   "read_only": 1
+  },
+  {
+   "fieldname": "write_off_amount",
+   "fieldtype": "Currency",
+   "label": "本次核销金额",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Payment",
+ "name": "Payment Bill Item",
+ "owner": "Administrator",
+ "permissions": []
+}

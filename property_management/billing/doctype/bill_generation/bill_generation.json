@@ -1,0 +1,120 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "is_submittable": 1,
+ "field_order": [
+  "naming_series",
+  "schedule",
+  "period_start",
+  "period_end",
+  "column_break_1",
+  "status",
+  "generated_count",
+  "error_count",
+  "section_break_1",
+  "units",
+  "section_break_2",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Series",
+   "label": "编号系列",
+   "options": "BG-.####"
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Link",
+   "label": "生成计划",
+   "options": "Bill Generation Schedule"
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "账期开始",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "账期结束",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "状态",
+   "options": "Draft\nGenerating\nGenerated\nFailed",
+   "default": "Draft",
+   "read_only": 1
+  },
+  {
+   "fieldname": "generated_count",
+   "fieldtype": "Int",
+   "label": "已生成数量",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "error_count",
+   "fieldtype": "Int",
+   "label": "错误数量",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "生成单元"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Table",
+   "label": "单元列表",
+   "options": "Bill Generation Unit"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "备注"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill Generation",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

@@ -1,0 +1,139 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "schedule_name",
+  "target_type",
+  "target_project",
+  "target_community",
+  "target_unit",
+  "column_break_1",
+  "fee_item",
+  "period_start",
+  "period_end",
+  "due_date",
+  "section_break_1",
+  "is_active",
+  "last_run_date",
+  "remark"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Series",
+   "label": "编号系列",
+   "options": "BGS-.####"
+  },
+  {
+   "fieldname": "schedule_name",
+   "fieldtype": "Data",
+   "label": "计划名称",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_type",
+   "fieldtype": "Select",
+   "label": "目标类型",
+   "options": "Project\nCommunity\nProperty Unit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "target_project",
+   "fieldtype": "Link",
+   "label": "目标项目",
+   "options": "Project",
+   "depends_on": "eval:doc.target_type=='Project'"
+  },
+  {
+   "fieldname": "target_community",
+   "fieldtype": "Link",
+   "label": "目标小区",
+   "options": "Community",
+   "depends_on": "eval:doc.target_type=='Community'"
+  },
+  {
+   "fieldname": "target_unit",
+   "fieldtype": "Link",
+   "label": "目标单元",
+   "options": "Property Unit",
+   "depends_on": "eval:doc.target_type=='Property Unit'"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fee_item",
+   "fieldtype": "Link",
+   "label": "收费项目",
+   "options": "Fee Item"
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "账期开始",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "账期结束",
+   "reqd": 1
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "到期日"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "启用",
+   "default": "1"
+  },
+  {
+   "fieldname": "last_run_date",
+   "fieldtype": "Datetime",
+   "label": "上次执行时间",
+   "read_only": 1
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "label": "备注"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill Generation Schedule",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "schedule_name",
+ "track_changes": 1
+}

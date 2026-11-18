@@ -1,0 +1,39 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "min_value",
+  "max_value",
+  "unit_price"
+ ],
+ "fields": [
+  {
+   "fieldname": "min_value",
+   "fieldtype": "Float",
+   "label": "起始值",
+   "reqd": 1
+  },
+  {
+   "fieldname": "max_value",
+   "fieldtype": "Float",
+   "label": "截止值"
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Currency",
+   "label": "单价",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Fee Rule Tier",
+ "owner": "Administrator",
+ "permissions": []
+}
