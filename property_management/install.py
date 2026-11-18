@@ -144,12 +144,24 @@ def _create_community():
 
 
 def _create_property_unit_tree():
-	# 项目根节点
+	# 虚拟根节点（固定 name = UNIT-0000）
+	if not frappe.db.exists("Property Unit", "UNIT-0000"):
+		doc = frappe.get_doc({
+			"doctype": "Property Unit",
+			"unit_name": "全部项目",
+			"node_type": "Project Group",
+			"is_group": 1,
+			"parent_property_unit": None,
+			"status": "Active",
+		})
+		doc.insert(ignore_permissions=True, set_name="UNIT-0000")
+
+	# 项目根节点，挂在虚拟根下
 	root = _get_or_create_unit(
 		unit_name="示例项目",
 		node_type="Project Group",
 		community=None,
-		parent=None,
+		parent="UNIT-0000",
 	)
 	# 小区节点
 	community_node = _get_or_create_unit(
