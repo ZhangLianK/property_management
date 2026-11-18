@@ -1,11 +1,10 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "field:rule_name",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "rule_name",
   "fee_item",
   "calculation_method",
@@ -20,16 +19,11 @@
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "RULE-.####"
-  },
-  {
    "fieldname": "rule_name",
    "fieldtype": "Data",
    "label": "规则名称",
-   "reqd": 1
+   "reqd": 1,
+   "unique": 1
   },
   {
    "fieldname": "fee_item",
@@ -95,7 +89,7 @@
  "modified_by": "Administrator",
  "module": "Billing",
  "name": "Fee Rule",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
