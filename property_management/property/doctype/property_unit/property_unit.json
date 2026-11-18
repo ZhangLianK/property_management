@@ -58,7 +58,8 @@
    "fieldname": "community",
    "fieldtype": "Link",
    "label": "所属小区",
-   "options": "Community"
+   "options": "Community",
+   "depends_on": "eval:!['Project Group'].includes(doc.node_type)"
   },
   {
    "fieldname": "column_break_1",
@@ -67,17 +68,20 @@
   {
    "fieldname": "building_code",
    "fieldtype": "Data",
-   "label": "楼栋代号"
+   "label": "楼栋代号",
+   "depends_on": "eval:['Property Group','Unit','House','Shop'].includes(doc.node_type)"
   },
   {
    "fieldname": "unit_no",
    "fieldtype": "Data",
-   "label": "单元"
+   "label": "单元",
+   "depends_on": "eval:['Unit','House'].includes(doc.node_type)"
   },
   {
    "fieldname": "floor",
    "fieldtype": "Int",
-   "label": "楼层"
+   "label": "楼层",
+   "depends_on": "eval:['House','Storage','Shop'].includes(doc.node_type)"
   },
   {
    "fieldname": "section_break_1",
@@ -86,7 +90,8 @@
   {
    "fieldname": "area",
    "fieldtype": "Float",
-   "label": "面积(㎡)"
+   "label": "面积(㎡)",
+   "depends_on": "eval:['House','Storage','Shop'].includes(doc.node_type)"
   },
   {
    "fieldname": "status",
@@ -119,7 +124,7 @@
   }
  ],
  "sort_field": "unit_name",
- "sort_order": "DESC",
+ "sort_order": "ASC",
  "title_field": "unit_name",
  "track_changes": 1
 }
