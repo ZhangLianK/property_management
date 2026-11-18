@@ -31,7 +31,8 @@
    "fieldname": "unit_name",
    "fieldtype": "Data",
    "label": "单元名称",
-   "reqd": 1
+   "reqd": 1,
+   "in_global_search": 1
   },
   {
    "fieldname": "node_type",
