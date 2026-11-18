@@ -85,6 +85,10 @@ app_license = "mit"
 # before_install = "property_management.install.before_install"
 after_install = "property_management.install.after_install"
 
+override_whitelisted_methods = {
+	"frappe.desk.treeview.get_children": "property_management.overrides.treeview.get_children"
+}
+
 # Uninstallation
 # ------------
 

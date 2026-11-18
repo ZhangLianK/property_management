@@ -118,7 +118,7 @@
    "write": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "unit_name",
  "sort_order": "DESC",
  "title_field": "unit_name",
  "track_changes": 1
