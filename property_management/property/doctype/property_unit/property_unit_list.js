@@ -22,7 +22,9 @@ function show_upload_dialog() {
 				options: `<div class="alert alert-info">
 					<b>上传说明：</b><br>
 					• CSV 文件需包含表头行，编码为 UTF-8<br>
-					• 父节点须在子节点之前出现，或填写已存在节点的名称<br>
+					• 每行填写完整的结构信息（项目、小区、楼栋、单元、门牌号），系统自动判断父子关系<br>
+					• 父节点须在子节点之前出现（如先填楼栋行，再填房间行）<br>
+					• House 名称由系统自动拼接：楼栋 + 单元（可选）+ 门牌号 + "室"<br>
 					• 节点类型：Project Group / Community Group / Property Group / Unit / House / Parking / Storage / Shop<br>
 					• <a href="/api/method/property_management.property.doctype.property_unit.property_unit_upload.download_template" target="_blank">点此下载模板</a>
 				</div>`,
