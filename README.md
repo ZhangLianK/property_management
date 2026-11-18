@@ -851,3 +851,104 @@ bench install-app property_management
 ### License
 
 MIT
+
+---
+
+## 资产单位主数据上传
+
+### 入口
+
+打开 **Property Unit Tree** 页面，点击右上角 ⋮ **Actions** 菜单：
+
+- **下载模板** — 下载带示例数据的 CSV 模板
+- **上传主数据** — 弹出上传对话框，选择 CSV 文件后提交
+
+### CSV 模板格式
+
+文件编码 UTF-8（含 BOM，Excel 可直接打开）。第一行为表头，之后每行描述一个节点。
+
+| 列名 | 说明 | 必填 |
+|---|---|---|
+| 节点类型 | 见下方类型说明 | ✓ |
+| 项目名称 | 所属项目的名称 | ✓ |
+| 小区名称 | 所属小区的名称（Project Group 可留空） | |
+| 楼栋 | 楼栋/分组名称（Property Group 及以下填写） | |
+| 单元 | 单元名称，如"1单元"（Unit / House 填写） | |
+| 门牌号 | 房间号/车位编号（House / Parking / Shop 填写） | |
+| 楼层 | 数字（House / Storage / Shop 填写） | |
+| 面积 | 数字，单位 ㎡（House / Storage / Shop 填写） | |
+| 所属小区代号 | Community DocType 的 name（可选，用于关联） | |
+| 状态 | Active / Inactive，默认 Active | |
+
+### 节点类型说明
+
+| 节点类型 | 含义 | is_group |
+|---|---|---|
+| Project Group | 项目 | ✓ |
+| Community Group | 小区 | ✓ |
+| Property Group | 楼栋、车库等分组节点 | ✓ |
+| Unit | 单元（楼栋内的分组） | ✓ |
+| House | 住宅 | |
+| Parking | 车位 | |
+| Storage | 储藏室 | |
+| Shop | 商铺 | |
+
+### 父子关系推断规则
+
+上传时**无需填写父节点列**，系统根据结构字段自动推断：
+
+```
+Project Group   → 挂在根节点 UNIT-0000 下
+Community Group → 找同项目的 Project Group
+Property Group  → 找同项目同小区的 Community Group
+Unit            → 找同项目同小区同楼栋的 Property Group
+House（有单元）  → 找同项目同小区同楼栋同单元的 Unit
+House（无单元）  → 找同项目同小区同楼栋的 Property Group
+Parking/Storage/Shop → 同 House 规则
+```
+
+> **注意**：父节点行必须出现在子节点行之前。例如先填楼栋行，再填该楼栋下的房间行。
+
+### 名称自动生成规则
+
+| 节点类型 | 生成规则 | 示例 |
+|---|---|---|
+| Project Group | 项目名称 | 华南项目 |
+| Community Group | 小区名称 | 南山小区 |
+| Property Group | 楼栋 | 1号楼 |
+| Unit | 楼栋 + 单元 | 1号楼1单元 |
+| House（有单元） | 楼栋 + 单元 + 门牌号 + "室" | 1号楼1单元101室 |
+| House（无单元） | 楼栋 + 门牌号 + "室" | 1号楼101室 |
+| Parking | "车位" + 门牌号 | 车位A01 |
+| Storage / Shop | 楼栋 + 单元（可选）+ 门牌号 | 1号楼102 |
+
+### 示例 CSV
+
+```csv
+节点类型,项目名称,小区名称,楼栋,单元,门牌号,楼层,面积,所属小区代号,状态
+Project Group,华南项目,,,,,,,,Active
+Community Group,华南项目,南山小区,,,,,, DEMO-C01,Active
+Property Group,华南项目,南山小区,1号楼,,,,, DEMO-C01,Active
+Property Group,华南项目,南山小区,2号楼,,,,, DEMO-C01,Active
+Unit,华南项目,南山小区,1号楼,1单元,,,, DEMO-C01,Active
+Unit,华南项目,南山小区,1号楼,2单元,,,, DEMO-C01,Active
+Unit,华南项目,南山小区,2号楼,1单元,,,, DEMO-C01,Active
+Unit,华南项目,南山小区,2号楼,2单元,,,, DEMO-C01,Active
+House,华南项目,南山小区,1号楼,1单元,101,1,90,DEMO-C01,Active
+House,华南项目,南山小区,1号楼,1单元,102,1,90,DEMO-C01,Active
+House,华南项目,南山小区,1号楼,2单元,101,1,88,DEMO-C01,Active
+House,华南项目,南山小区,2号楼,1单元,101,1,90,DEMO-C01,Active
+House,华南项目,南山小区,2号楼,2单元,101,1,90,DEMO-C01,Active
+Property Group,华南项目,南山小区,地下车库,,,,, DEMO-C01,Active
+Parking,华南项目,南山小区,地下车库,,A01,,, DEMO-C01,Active
+Parking,华南项目,南山小区,地下车库,,A02,,, DEMO-C01,Active
+```
+
+### 上传结果
+
+上传完成后弹出汇总对话框，显示：
+
+- **新建**：成功创建的节点数量
+- **跳过**：名称已存在的节点数量（不覆盖）
+- **错误**：失败行号及原因（如找不到父节点、节点类型无效等）
+
