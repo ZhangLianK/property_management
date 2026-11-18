@@ -14,7 +14,7 @@
   {
    "fieldname": "property_unit",
    "fieldtype": "Link",
-   "label": "物业单元",
+   "label": "资产单位",
    "options": "Property Unit"
   },
   {

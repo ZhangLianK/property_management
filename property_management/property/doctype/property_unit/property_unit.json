@@ -14,8 +14,9 @@
   "parent_property_unit",
   "community",
   "column_break_1",
-  "floor",
   "building_code",
+  "unit_no",
+  "floor",
   "section_break_1",
   "area",
   "status"
@@ -64,14 +65,19 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "floor",
-   "fieldtype": "Int",
-   "label": "楼层"
-  },
-  {
    "fieldname": "building_code",
    "fieldtype": "Data",
    "label": "楼栋代号"
+  },
+  {
+   "fieldname": "unit_no",
+   "fieldtype": "Data",
+   "label": "单元"
+  },
+  {
+   "fieldname": "floor",
+   "fieldtype": "Int",
+   "label": "楼层"
   },
   {
    "fieldname": "section_break_1",
