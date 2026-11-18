@@ -1,6 +1,7 @@
 import frappe
 
 
+@frappe.whitelist()
 def get_children(doctype: str, parent: str = "", **filters):
 	meta = frappe.get_meta(doctype)
 	parent_field = meta.get("nsm_parent_field") or "parent_" + frappe.scrub(doctype)
