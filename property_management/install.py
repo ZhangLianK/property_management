@@ -177,13 +177,21 @@ def _create_property_unit_tree():
 			area=90.0,
 			building_code="B01",
 		)
+	# 车库节点
+	garage = _get_or_create_unit(
+		unit_name="地下车库",
+		node_type="Building Group",
+		community="DEMO-C01",
+		parent=community_node,
+		building_code="G01",
+	)
 	# 停车位（示例2个）
 	for slot in ["A01", "A02"]:
 		_get_or_create_unit(
 			unit_name=f"停车位{slot}",
 			node_type="Parking",
 			community="DEMO-C01",
-			parent=community_node,
+			parent=garage,
 		)
 
 
