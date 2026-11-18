@@ -170,7 +170,7 @@ def _create_property_unit_tree():
 		community="DEMO-C01",
 		parent=root,
 	)
-	# 楼栋节点
+	# 1号楼：房间直接挂楼栋（无单元）
 	building = _get_or_create_unit(
 		unit_name="1号楼",
 		node_type="Property Group",
@@ -178,10 +178,9 @@ def _create_property_unit_tree():
 		parent=community_node,
 		building_code="B01",
 	)
-	# 住宅单元（示例3套）
-	for floor, unit in [(1, "101"), (1, "102"), (2, "201")]:
+	for floor, room in [(1, "101"), (1, "102"), (2, "201")]:
 		_get_or_create_unit(
-			unit_name=f"1号楼{unit}室",
+			unit_name=f"1号楼{room}室",
 			node_type="House",
 			community="DEMO-C01",
 			parent=building,
@@ -189,6 +188,35 @@ def _create_property_unit_tree():
 			area=90.0,
 			building_code="B01",
 		)
+	# 2号楼：含单元节点，房间挂在单元下
+	building2 = _get_or_create_unit(
+		unit_name="2号楼",
+		node_type="Property Group",
+		community="DEMO-C01",
+		parent=community_node,
+		building_code="B02",
+	)
+	for unit_no, rooms in [("1单元", [(1, "101"), (1, "102"), (2, "201"), (2, "202")]),
+	                        ("2单元", [(1, "101"), (1, "102")])]:
+		unit_node = _get_or_create_unit(
+			unit_name=f"2号楼{unit_no}",
+			node_type="Unit",
+			community="DEMO-C01",
+			parent=building2,
+			building_code="B02",
+			unit_no=unit_no,
+		)
+		for floor, room in rooms:
+			_get_or_create_unit(
+				unit_name=f"2号楼{unit_no}{room}室",
+				node_type="House",
+				community="DEMO-C01",
+				parent=unit_node,
+				floor=floor,
+				area=85.0,
+				building_code="B02",
+				unit_no=unit_no,
+			)
 	# 车库节点
 	garage = _get_or_create_unit(
 		unit_name="地下车库",

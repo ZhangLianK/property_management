@@ -39,7 +39,7 @@
    "fieldname": "node_type",
    "fieldtype": "Select",
    "label": "节点类型",
-   "options": "Project Group\nCommunity Group\nProperty Group\nHouse\nParking\nStorage\nShop",
+   "options": "Project Group\nCommunity Group\nProperty Group\nUnit\nHouse\nParking\nStorage\nShop",
    "reqd": 1
   },
   {
