@@ -44,7 +44,7 @@ app_license = "mit"
 
 # include js in doctype views
 doctype_list_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}
-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
+doctype_tree_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 # Svg Icons

@@ -1,16 +1,24 @@
 frappe.listview_settings["Property Unit"] = {
 	onload(listview) {
-		listview.page.add_action_item(__("上传主数据"), () => {
-			show_upload_dialog();
-		});
-		listview.page.add_action_item(__("下载模板"), () => {
-			window.open(
-				"/api/method/property_management.property.doctype.property_unit.property_unit_upload.download_template",
-				"_blank"
-			);
-		});
+		_add_upload_buttons(listview.page);
 	},
 };
+
+frappe.treeview_settings["Property Unit"] = {
+	onload(treeview) {
+		_add_upload_buttons(treeview.page);
+	},
+};
+
+function _add_upload_buttons(page) {
+	page.add_action_item(__("上传主数据"), () => show_upload_dialog());
+	page.add_action_item(__("下载模板"), () => {
+		window.open(
+			"/api/method/property_management.property.doctype.property_unit.property_unit_upload.download_template",
+			"_blank"
+		);
+	});
+}
 
 function show_upload_dialog() {
 	const dialog = new frappe.ui.Dialog({
