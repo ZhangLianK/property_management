@@ -161,7 +161,7 @@ def _create_property_unit_tree():
 	# 楼栋节点
 	building = _get_or_create_unit(
 		unit_name="1号楼",
-		node_type="Building Group",
+		node_type="Property Group",
 		community="DEMO-C01",
 		parent=community_node,
 		building_code="B01",
@@ -180,7 +180,7 @@ def _create_property_unit_tree():
 	# 车库节点
 	garage = _get_or_create_unit(
 		unit_name="地下车库",
-		node_type="Building Group",
+		node_type="Property Group",
 		community="DEMO-C01",
 		parent=community_node,
 		building_code="G01",

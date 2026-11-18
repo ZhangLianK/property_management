@@ -2,7 +2,7 @@ import frappe
 from frappe.model.document import Document
 
 
-GROUP_NODE_TYPES = {"Project Group", "Community Group", "Building Group"}
+GROUP_NODE_TYPES = {"Project Group", "Community Group", "Property Group"}
 
 
 class PropertyUnit(Document):
