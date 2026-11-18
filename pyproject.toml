@@ -1,9 +1,9 @@
 [project]
 name = "property_management"
 authors = [
-    { name = "zhangliankun0907@foxmail.com", email = "zhangliankun0907@foxmail.com"}
+    { name = "Alvin", email = "alvin@example.com"}
 ]
-description = "Property Management"
+description = "Property Management System"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]

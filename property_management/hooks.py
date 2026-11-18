@@ -1,8 +1,8 @@
 app_name = "property_management"
 app_title = "Property Management"
-app_publisher = "zhangliankun0907@foxmail.com"
-app_description = "Property Management"
-app_email = "zhangliankun0907@foxmail.com"
+app_publisher = "Alvin"
+app_description = "Property Management System"
+app_email = "alvin@example.com"
 app_license = "mit"
 
 # Apps
