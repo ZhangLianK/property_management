@@ -15,7 +15,8 @@
    "fieldname": "property_unit",
    "fieldtype": "Link",
    "label": "资产单位",
-   "options": "Property Unit"
+   "options": "Property Unit",
+   "filters": "[['Property Unit','is_group','=',0]]"
   },
   {
    "fieldname": "bill_to_party",

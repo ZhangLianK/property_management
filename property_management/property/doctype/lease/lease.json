@@ -7,14 +7,14 @@
  "is_submittable": 1,
  "field_order": [
   "naming_series",
-  "property_unit",
   "tenant_name",
   "phone",
   "email",
   "column_break_1",
   "start_date",
   "end_date",
-  "rent_amount",
+  "section_break_properties",
+  "properties",
   "section_break_1",
   "bill_to_party",
   "remark"
@@ -25,13 +25,6 @@
    "fieldtype": "Series",
    "label": "编号系列",
    "options": "LSE-.####"
-  },
-  {
-   "fieldname": "property_unit",
-   "fieldtype": "Link",
-   "label": "资产单位",
-   "options": "Property Unit",
-   "reqd": 1
   },
   {
    "fieldname": "tenant_name",
@@ -66,9 +59,16 @@
    "label": "结束日期"
   },
   {
-   "fieldname": "rent_amount",
-   "fieldtype": "Currency",
-   "label": "月租金"
+   "fieldname": "section_break_properties",
+   "fieldtype": "Section Break",
+   "label": "租赁资产"
+  },
+  {
+   "fieldname": "properties",
+   "fieldtype": "Table",
+   "label": "资产列表",
+   "options": "Lease Property Item",
+   "reqd": 1
   },
   {
    "fieldname": "section_break_1",

@@ -1,0 +1,33 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "property_unit",
+  "rent_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "资产单位",
+   "options": "Property Unit",
+   "reqd": 1,
+   "filters": "[['Property Unit','is_group','=',0]]"
+  },
+  {
+   "fieldname": "rent_amount",
+   "fieldtype": "Currency",
+   "label": "月租金"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Property",
+ "name": "Lease Property Item",
+ "owner": "Administrator",
+ "permissions": []
+}

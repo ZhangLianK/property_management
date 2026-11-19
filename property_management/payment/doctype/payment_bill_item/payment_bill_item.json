@@ -34,7 +34,8 @@
    "fieldtype": "Link",
    "label": "资产单位",
    "options": "Property Unit",
-   "read_only": 1
+   "read_only": 1,
+   "filters": "[['Property Unit','is_group','=',0]]"
   },
   {
    "fieldname": "period_start",
