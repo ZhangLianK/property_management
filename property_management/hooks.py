@@ -43,6 +43,12 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
+doctype_js = {
+	"Lease": "property/doctype/lease/lease.js",
+	"Property Billing Relation": "property/doctype/property_billing_relation/property_billing_relation.js",
+	"Fee Assignment": "billing/doctype/fee_assignment/fee_assignment.js",
+	"Bill": "billing/doctype/bill/bill.js",
+}
 doctype_list_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}
 doctype_tree_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
