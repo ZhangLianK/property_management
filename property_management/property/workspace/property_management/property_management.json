@@ -1,0 +1,311 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"hdr-shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>快捷入口</b></span>\",\"col\":12}},{\"id\":\"sc-unit\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"资产单位\",\"col\":3}},{\"id\":\"sc-owner\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"业主\",\"col\":3}},{\"id\":\"sc-bill\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"账单\",\"col\":3}},{\"id\":\"sc-payment\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"收款记录\",\"col\":3}},{\"id\":\"sc-bgt\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"出账工具\",\"col\":3}},{\"id\":\"sc-pbr\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"收费关系\",\"col\":3}},{\"id\":\"sc-fat\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"费用分配工具\",\"col\":3}},{\"id\":\"sc-fa\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"费用分配\",\"col\":3}},{\"id\":\"spacer-1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr-asset\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>资产管理</b></span>\",\"col\":12}},{\"id\":\"card-asset\",\"type\":\"card\",\"data\":{\"card_name\":\"资产档案\",\"col\":4}},{\"id\":\"card-party\",\"type\":\"card\",\"data\":{\"card_name\":\"业主与租户\",\"col\":4}},{\"id\":\"card-relation\",\"type\":\"card\",\"data\":{\"card_name\":\"收费关系\",\"col\":4}},{\"id\":\"spacer-2\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr-billing\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>收费与账单</b></span>\",\"col\":12}},{\"id\":\"card-fee\",\"type\":\"card\",\"data\":{\"card_name\":\"收费配置\",\"col\":4}},{\"id\":\"card-bill\",\"type\":\"card\",\"data\":{\"card_name\":\"账单管理\",\"col\":4}},{\"id\":\"card-payment\",\"type\":\"card\",\"data\":{\"card_name\":\"收款管理\",\"col\":4}}]",
+ "creation": "2024-01-01 00:00:00",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "home",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Property Management",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "资产档案",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "资产单位",
+   "link_count": 0,
+   "link_to": "Property Unit",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "项目",
+   "link_count": 0,
+   "link_to": "Project",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "小区",
+   "link_count": 0,
+   "link_to": "Community",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "业主与租户",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "业主",
+   "link_count": 0,
+   "link_to": "Owner",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费对象",
+   "link_count": 0,
+   "link_to": "Bill To Party",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "租约",
+   "link_count": 0,
+   "link_to": "Lease",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费关系",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费关系",
+   "link_count": 0,
+   "link_to": "Property Billing Relation",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费配置",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费项目",
+   "link_count": 0,
+   "link_to": "Fee Item",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收费规则",
+   "link_count": 0,
+   "link_to": "Fee Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "费用分配",
+   "link_count": 0,
+   "link_to": "Fee Assignment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "费用分配工具",
+   "link_count": 0,
+   "link_to": "Fee Assignment Tool",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "账单管理",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "账单",
+   "link_count": 0,
+   "link_to": "Bill",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "出账工具",
+   "link_count": 0,
+   "link_to": "Bill Generation Tool",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "出账计划",
+   "link_count": 0,
+   "link_to": "Bill Generation Schedule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "出账记录",
+   "link_count": 0,
+   "link_to": "Bill Generation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收款管理",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "dependencies": "",
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "收款记录",
+   "link_count": 0,
+   "link_to": "Property Payment",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  }
+ ],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Property",
+ "name": "Property Management",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": "",
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "Tree",
+   "label": "资产单位",
+   "link_to": "Property Unit",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "业主",
+   "link_to": "Owner",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "账单",
+   "link_to": "Bill",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "List",
+   "label": "收款记录",
+   "link_to": "Property Payment",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "Form",
+   "label": "出账工具",
+   "link_to": "Bill Generation Tool",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "收费关系",
+   "link_to": "Property Billing Relation",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "Form",
+   "label": "费用分配工具",
+   "link_to": "Fee Assignment Tool",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "费用分配",
+   "link_to": "Fee Assignment",
+   "type": "DocType"
+  }
+ ],
+ "title": "Property Management"
+}

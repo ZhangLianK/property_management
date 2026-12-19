@@ -1,0 +1,43 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "fee_item",
+  "fee_rule",
+  "last_billed_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "fee_item",
+   "fieldtype": "Link",
+   "label": "收费项目",
+   "options": "Fee Item",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "fee_rule",
+   "fieldtype": "Link",
+   "label": "收费规则",
+   "options": "Fee Rule",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_billed_date",
+   "fieldtype": "Date",
+   "label": "已出账至",
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Billing Progress Item",
+ "owner": "Administrator",
+ "permissions": []
+}

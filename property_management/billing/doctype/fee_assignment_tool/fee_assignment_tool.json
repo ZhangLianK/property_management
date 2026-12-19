@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "scope_section",
+  "scope_unit",
+  "reference_date",
+  "preview_section",
+  "preview_html",
+  "fee_section",
+  "fee_items",
+  "date_section",
+  "start_date",
+  "end_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "资产范围"
+  },
+  {
+   "fieldname": "scope_unit",
+   "fieldtype": "Link",
+   "label": "分组节点",
+   "options": "Property Unit",
+   "description": "选择项目、小区、楼栋或单元节点，将对其下所有叶子资产批量设置收费关系"
+  },
+  {
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "label": "参考日期",
+   "description": "概览将显示该日期有效的收费关系，留空则显示当前无结束日期的记录"
+  },
+  {
+   "fieldname": "preview_section",
+   "fieldtype": "Section Break",
+   "label": "当前收费关系概览"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "收费关系概览"
+  },
+  {
+   "fieldname": "fee_section",
+   "fieldtype": "Section Break",
+   "label": "收费配置"
+  },
+  {
+   "fieldname": "fee_items",
+   "fieldtype": "Table",
+   "label": "收费项目",
+   "options": "Fee Assignment Tool Item"
+  },
+  {
+   "fieldname": "date_section",
+   "fieldtype": "Section Break",
+   "label": "日期"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "开始日期",
+   "reqd": 1
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "结束日期"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Fee Assignment Tool",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "track_changes": 0
+}

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Bill Generator 逻辑图</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --surface-2: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --series-6: #6250d6;
+    --good: #1baf7a;
+    --warn: #eda100;
+    --critical: #d03b3b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--surface-1);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 32px;
+    max-width: 960px;
+    color: var(--text-primary);
+  }
+
+  h1 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .page-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 24px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--grid); margin-bottom: 28px; }
+  .tab-btn {
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn.active { color: var(--series-1); border-bottom-color: var(--series-1); }
+  .tab-btn:hover:not(.active) { color: var(--text-secondary); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Flow diagram ── */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: flex-start;
+    padding: 8px 0;
+  }
+
+  .flow-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
+  }
+
+  /* indent levels */
+  .flow-row.l0 { padding-left: 0; }
+  .flow-row.l1 { padding-left: 36px; }
+  .flow-row.l2 { padding-left: 72px; }
+  .flow-row.l3 { padding-left: 108px; }
+  .flow-row.l4 { padding-left: 144px; }
+
+  .flow-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 36px;
+    flex-shrink: 0;
+  }
+  .connector-line {
+    width: 2px;
+    background: var(--grid);
+    flex: 1;
+    min-height: 8px;
+  }
+  .connector-arrow {
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--axis);
+    margin-bottom: 2px;
+  }
+
+  .flow-node {
+    flex: 1;
+    margin: 4px 0;
+    border-radius: 6px;
+    padding: 9px 13px;
+    font-size: 12px;
+    line-height: 1.55;
+    position: relative;
+  }
+  .flow-node .node-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .flow-node .node-body {
+    color: var(--text-secondary);
+    font-size: 11.5px;
+  }
+  .flow-node code {
+    font-family: "SF Mono", "Cascadia Code", monospace;
+    font-size: 10.5px;
+    background: rgba(0,0,0,0.07);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  /* node colour variants */
+  .node-entry   { background: #e8f1fc; border-left: 3px solid var(--series-1); }
+  .node-step    { background: #fff8ed; border-left: 3px solid var(--series-4); }
+  .node-filter  { background: #fdf3f7; border-left: 3px solid var(--series-5); }
+  .node-loop    { background: #f0faf5; border-left: 3px solid var(--series-3); }
+  .node-calc    { background: #f5f3fe; border-left: 3px solid var(--series-6); }
+  .node-output  { background: #f0faf5; border-left: 3px solid var(--good); }
+  .node-error   { background: #fdf0f0; border-left: 3px solid var(--critical); }
+  .node-update  { background: #f9f9f7; border-left: 3px solid var(--axis); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .badge-loop   { background: #d4f0e3; color: #0d6e44; }
+  .badge-cond   { background: #fde8d3; color: #8c3200; }
+  .badge-action { background: #e8f1fc; color: #1a4f8a; }
+  .badge-out    { background: #d4f0e3; color: #0d6e44; }
+  .badge-err    { background: #fde0e0; color: #8a1a1a; }
+
+  /* two-col layout for flow + legend */
+  .flow-wrap {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+  }
+  .flow-main { flex: 1; min-width: 0; }
+  .flow-legend {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 20px;
+  }
+  .legend-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── Timeline (tab 2) ── */
+  .timeline { position: relative; padding-left: 120px; }
+  .tl-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    position: relative;
+    height: 28px;
+  }
+  .tl-label {
+    position: absolute;
+    left: 0; width: 114px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: right;
+    padding-right: 10px;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .tl-track {
+    position: relative;
+    flex: 1;
+    height: 100%;
+  }
+  .bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 18px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: default;
+  }
+  .bar[data-tip]:hover { opacity: 0.82; }
+  .bar[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-primary);
+    color: var(--surface-1);
+    font-size: 10px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    white-space: pre;
+    pointer-events: none;
+    z-index: 20;
+    line-height: 1.6;
+  }
+  .vline {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: repeating-linear-gradient(to bottom, var(--text-muted) 0,var(--text-muted) 4px,transparent 4px,transparent 8px);
+    pointer-events: none;
+  }
+  .axis-row {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 8px;
+    padding-left: 120px;
+  }
+  .axis-track {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    border-top: 1.5px solid var(--axis);
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .tick-line { width: 1px; height: 5px; background: var(--axis); }
+  .tick-label { font-size: 10px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sec-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 12px 0 6px 120px;
+  }
+  .tl-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .tl-legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text-secondary);
+  }
+  .tl-swatch {
+    width: 14px; height: 14px; border-radius: 2px; flex-shrink: 0;
+  }
+  .tl-swatch.stripe {
+    background: repeating-linear-gradient(45deg,var(--series-5) 0,var(--series-5) 3px,transparent 3px,transparent 6px);
+    border: 1.5px solid var(--series-5);
+  }
+
+  /* callout */
+  .callout {
+    margin-top: 24px;
+    background: var(--surface-2);
+    border: 1px solid var(--grid);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+  }
+  .callout strong { color: var(--text-primary); }
+  .callout code {
+    font-family: "SF Mono","Cascadia Code",monospace;
+    font-size: 11px;
+    background: var(--grid);
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: var(--text-primary);
+  }
+</style>
+</head>
+<body class="viz-root">
+
+<h1>Bill Generator 逻辑图</h1>
+<p class="page-sub">bill_generator.py · <code>generate_bills(target_type, target_value, target_end_date)</code></p>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('flow')">整体流程</button>
+  <button class="tab-btn" onclick="switchTab('timeline')">账期计算与折算</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 1 — 整体流程
+     ══════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-flow">
+<div class="flow-wrap">
+<div class="flow-main">
+<div class="flow">
+
+  <!-- 入口 -->
+  <div class="flow-row l0">
+    <div class="flow-node node-entry">
+      <div class="node-title">generate_bills() 入口</div>
+      <div class="node-body">
+        参数：<code>target_type</code>（Community / Property Unit / Bill To Party）、<code>target_value</code>、<code>target_end_date</code><br>
+        初始化 <code>bill_buffer = {}</code>、<code>progress_updates = []</code>、<code>errors = []</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-row l0">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-step" style="margin-top:0">
+      <div class="node-title"><span class="badge badge-action">步骤 1</span>收集叶子资产</div>
+      <div class="node-body">
+        <code>_collect_leaf_units(target_type, target_value)</code><br>
+        · Community → 查该小区所有 <code>is_group=0</code> 的 Property Unit<br>
+        · Property Unit → 若为分组则递归取所有叶子；若为叶子直接返回<br>
+        · Bill To Party → 查该收费方的所有 PBR，提取 property_unit 去重
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-row l0">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-filter">
+      <div class="node-title"><span class="badge badge-cond">判断</span>有叶子资产？</div>
+      <div class="node-body">无 → 写入错误"目标范围下没有叶子资产"，直接返回</div>
+    </div>
+  </div>
+
+  <!-- 资产循环 -->
+  <div class="flow-row l0">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-loop">
+      <div class="node-title"><span class="badge badge-loop">循环</span>逐个资产单元</div>
+      <div class="node-body">对每个 <code>unit_name</code> 执行以下步骤</div>
+    </div>
+  </div>
+
+  <div class="flow-row l1">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-step">
+      <div class="node-title"><span class="badge badge-action">步骤 2</span>查有效 PBR</div>
+      <div class="node-body">
+        过滤条件：<code>docstatus=1</code>、<code>start_date ≤ today</code>、<code>end_date ≥ today</code>（或为空）<br>
+        按 <code>start_date</code> 升序排列
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-row l1">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-filter">
+      <div class="node-title"><span class="badge badge-cond">判断</span>有有效 PBR？</div>
+      <div class="node-body">无 → 写入错误"没有有效的收费关系"，跳过该资产</div>
+    </div>
+  </div>
+
+  <div class="flow-row l1">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-step">
+      <div class="node-title"><span class="badge badge-action">步骤 3</span>查有效 Fee Assignment</div>
+      <div class="node-body">
+        过滤条件：<code>docstatus=1</code>、<code>start_date ≤ today</code>、<code>end_date ≥ today</code>（或为空）<br>
+        按 <code>start_date</code> 升序排列
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-row l1">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-filter">
+      <div class="node-title"><span class="badge badge-cond">判断</span>有有效 FA？</div>
+      <div class="node-body">无 → skipped + 1，跳过该资产</div>
+    </div>
+  </div>
+
+  <!-- PBR 循环 -->
+  <div class="flow-row l1">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-loop">
+      <div class="node-title"><span class="badge badge-loop">循环</span>逐条 PBR</div>
+      <div class="node-body">
+        确定 <code>window_end = min(pbr.end_date, target_end_date)</code>（pbr 无终止则取 target_end_date）<br>
+        读取本 PBR 的出账进度 <code>progress_map = {fee_item: last_billed_date}</code><br>
+        筛选在此窗口内有交集的 FA（按 start_date 升序）
+      </div>
+    </div>
+  </div>
+
+  <!-- fee_item 循环 -->
+  <div class="flow-row l2">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-loop">
+      <div class="node-title"><span class="badge badge-loop">循环</span>逐个 fee_item</div>
+      <div class="node-body">
+        将筛选后的 FA 按 <code>fee_item</code> 分组<br>
+        初始化 <code>period_start</code>：有进度记录则取 <code>last_billed + 1</code>；否则取 <code>max(pbr_start, fa_list[0].start_date)</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- FA 循环 -->
+  <div class="flow-row l3">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-loop">
+      <div class="node-title"><span class="badge badge-loop">循环</span>逐个 FA 分段</div>
+      <div class="node-body">
+        <code>effective_end = min(fa.end_date, window_end)</code><br>
+        若 <code>period_start &lt; fa.start_date</code>，推进到 <code>fa.start_date</code><br>
+        若 <code>period_start &gt; effective_end</code>，跳过此 FA
+      </div>
+    </div>
+  </div>
+
+  <!-- 账期循环 -->
+  <div class="flow-row l4">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-calc">
+      <div class="node-title"><span class="badge badge-loop">循环</span>逐期生成账单行</div>
+      <div class="node-body">
+        <code>natural_end = add_months(period_start, N) − 1天</code><br><br>
+        <strong>完整账期</strong>（<code>natural_end ≤ effective_end</code>）：<br>
+        &nbsp;&nbsp;全额计费，<code>period_end = natural_end</code>，推进 <code>period_start = natural_end + 1</code><br><br>
+        <strong>不完整账期</strong>（<code>natural_end &gt; effective_end</code>）：<br>
+        &nbsp;&nbsp;<code>period_end = effective_end</code><br>
+        &nbsp;&nbsp;<code>amount = full_amount × actual_days / full_days</code><br>
+        &nbsp;&nbsp;推进 <code>period_start = effective_end + 1</code>，退出本 FA 循环
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-row l4">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-output">
+      <div class="node-title"><span class="badge badge-action">写入</span>bill_buffer</div>
+      <div class="node-body">
+        key = <code>(bill_to_party, period_start, period_end)</code><br>
+        相同 key 的明细行合并到同一张账单（同收费方、同账期的多个资产合并）
+      </div>
+    </div>
+  </div>
+
+  <!-- 创建账单 -->
+  <div class="flow-row l0" style="margin-top:8px">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-step">
+      <div class="node-title"><span class="badge badge-action">步骤 4</span>创建 Bill 记录</div>
+      <div class="node-body">
+        遍历 <code>bill_buffer</code>：<br>
+        · 草稿已存在 → <code>bill.append(detail)</code> 追加明细行<br>
+        · 已提交存在 → 写入错误"已提交不可追加"<br>
+        · 不存在 → <code>bill.insert()</code> 新建
+      </div>
+    </div>
+  </div>
+
+  <!-- 更新进度 -->
+  <div class="flow-row l0">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-update">
+      <div class="node-title"><span class="badge badge-action">步骤 5</span>更新 Billing Progress</div>
+      <div class="node-body">
+        对每个 <code>(relation, fee_item)</code> 取 <code>max(period_end)</code><br>
+        写入 <code>Billing Progress Item.last_billed_date</code>，作为下次出账的起点
+      </div>
+    </div>
+  </div>
+
+  <!-- 完成 -->
+  <div class="flow-row l0">
+    <div class="flow-connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+    <div class="flow-node node-output">
+      <div class="node-title"><span class="badge badge-out">完成</span>返回结果</div>
+      <div class="node-body">
+        <code>{ generated, skipped, errors }</code><br>
+        若传入 <code>bill_generation_name</code>，同步写入 Bill Generation 记录状态
+      </div>
+    </div>
+  </div>
+
+</div><!-- .flow -->
+</div><!-- .flow-main -->
+
+<!-- 侧边图例 -->
+<div class="flow-legend">
+  <div class="legend-title">节点类型</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#e8f1fc;border-left:3px solid var(--series-1)"></div>入口 / 参数</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#fff8ed;border-left:3px solid var(--series-4)"></div>执行步骤</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#fdf3f7;border-left:3px solid var(--series-5)"></div>条件判断</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#f0faf5;border-left:3px solid var(--series-3)"></div>循环体</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#f5f3fe;border-left:3px solid var(--series-6)"></div>账期计算</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#f0faf5;border-left:3px solid var(--good)"></div>输出 / 写入</div>
+  <div class="legend-row"><div class="legend-swatch" style="background:#f9f9f7;border-left:3px solid var(--axis)"></div>进度更新</div>
+
+  <div class="legend-title" style="margin-top:16px">缩进层级</div>
+  <div style="font-size:11px;color:var(--text-secondary);line-height:1.8">
+    L0 — 顶层流程<br>
+    L1 — 资产循环内<br>
+    L2 — PBR 循环内<br>
+    L3 — fee_item 循环内<br>
+    L4 — FA 分段循环内
+  </div>
+
+  <div class="legend-title" style="margin-top:16px">关键数据结构</div>
+  <div style="font-size:11px;color:var(--text-secondary);line-height:1.8">
+    <code style="font-size:10.5px;background:var(--grid);padding:1px 4px;border-radius:3px">bill_buffer</code><br>
+    key: (party, start, end)<br>
+    value: [detail rows]<br><br>
+    <code style="font-size:10.5px;background:var(--grid);padding:1px 4px;border-radius:3px">progress_map</code><br>
+    key: fee_item<br>
+    value: last_billed_date
+  </div>
+</div>
+
+</div><!-- .flow-wrap -->
+</div><!-- tab-flow -->
+
+<!-- ══════════════════════════════════════════════════════
+     TAB 2 — 账期计算与折算（原有时间轴图）
+     ══════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-timeline">
+
+<p style="font-size:12px;color:var(--text-secondary);margin-bottom:20px">
+  以一个资产单元、单个 fee_item 为例，说明 PBR 窗口、FA 切割、完整账期与折算账期的关系
+</p>
+
+<div class="tl-legend">
+  <div class="tl-legend-item"><div class="tl-swatch" style="background:var(--series-1)"></div>PBR 有效窗口</div>
+  <div class="tl-legend-item"><div class="tl-swatch" style="background:var(--series-2)"></div>Fee Assignment A（旧租金）</div>
+  <div class="tl-legend-item"><div class="tl-swatch" style="background:var(--series-3)"></div>Fee Assignment B（新租金）</div>
+  <div class="tl-legend-item"><div class="tl-swatch" style="background:var(--series-4)"></div>完整账单</div>
+  <div class="tl-legend-item"><div class="tl-swatch stripe"></div>折算账单（不完整账期）</div>
+</div>
+
+<div class="sec-label">收费关系</div>
+<div class="timeline">
+  <div class="tl-row">
+    <div class="tl-label">PBR</div>
+    <div class="tl-track">
+      <div class="bar" style="left:7.8%;width:92.2%;background:var(--series-1);opacity:0.85;"
+        data-tip="PBR 有效期&#10;Jan 15 → Jun 30&#10;bill_to_party: 张三">PBR  Jan 15 — Jun 30</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-label">费用分配</div>
+<div class="timeline">
+  <div class="tl-row">
+    <div class="tl-label">FA-A（旧租金）</div>
+    <div class="tl-track">
+      <div class="bar" style="left:0%;width:66.1%;background:var(--series-2);opacity:0.9;"
+        data-tip="Fee Assignment A&#10;Jan 1 → Apr 30&#10;固定金额 1000元/月">FA-A  Jan 1 — Apr 30</div>
+    </div>
+  </div>
+  <div class="tl-row">
+    <div class="tl-label">FA-B（新租金）</div>
+    <div class="tl-track">
+      <div class="bar" style="left:66.7%;width:33.3%;background:var(--series-3);opacity:0.9;"
+        data-tip="Fee Assignment B&#10;May 1 → Jun 30&#10;固定金额 1200元/月">FA-B  May 1 — Jun 30</div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-label">生成账单</div>
+<div class="timeline">
+  <div class="tl-row">
+    <div class="tl-label">账单（按月）</div>
+    <div class="tl-track" id="track-bills">
+      <div class="bar" style="left:7.8%;width:16.7%;background:var(--series-4);"
+        data-tip="账单 1（完整）&#10;Jan 15 → Feb 14&#10;31天 / 31天 = 1000元">①</div>
+      <div class="bar" style="left:25.0%;width:15.6%;background:var(--series-4);"
+        data-tip="账单 2（完整）&#10;Feb 15 → Mar 14&#10;28天 / 28天 = 1000元">②</div>
+      <div class="bar" style="left:40.6%;width:16.7%;background:var(--series-4);"
+        data-tip="账单 3（完整）&#10;Mar 15 → Apr 14&#10;31天 / 31天 = 1000元">③</div>
+      <div class="bar" style="left:57.8%;width:8.3%;background:repeating-linear-gradient(45deg,var(--series-5) 0,var(--series-5) 3px,transparent 3px,transparent 6px);border:1.5px solid var(--series-5);color:var(--series-5);font-weight:700;"
+        data-tip="账单 4（折算）&#10;Apr 15 → Apr 30&#10;16天 / 30天 × 1000 = 533元&#10;⚠ FA-A 于 Apr 30 截止">④</div>
+      <div class="bar" style="left:66.7%;width:16.7%;background:var(--series-3);opacity:0.95;"
+        data-tip="账单 5（完整）&#10;May 1 → May 31&#10;31天 / 31天 = 1200元&#10;来自 FA-B">⑤</div>
+      <div class="bar" style="left:83.9%;width:16.1%;background:var(--series-3);opacity:0.95;"
+        data-tip="账单 6（完整）&#10;Jun 1 → Jun 30&#10;30天 / 30天 = 1200元&#10;来自 FA-B">⑥</div>
+    </div>
+  </div>
+</div>
+
+<div class="axis-row">
+  <div class="axis-track">
+    <div class="tick" style="left:0%"><div class="tick-line"></div><div class="tick-label">1/1</div></div>
+    <div class="tick" style="left:7.8%"><div class="tick-line"></div><div class="tick-label">1/15</div></div>
+    <div class="tick" style="left:17.2%"><div class="tick-line"></div><div class="tick-label">2/1</div></div>
+    <div class="tick" style="left:32.8%"><div class="tick-line"></div><div class="tick-label">3/1</div></div>
+    <div class="tick" style="left:50%"><div class="tick-line"></div><div class="tick-label">4/1</div></div>
+    <div class="tick" style="left:66.1%"><div class="tick-line"></div><div class="tick-label">4/30</div></div>
+    <div class="tick" style="left:66.7%"><div class="tick-line"></div><div class="tick-label">5/1</div></div>
+    <div class="tick" style="left:83.9%"><div class="tick-line"></div><div class="tick-label">6/1</div></div>
+    <div class="tick" style="left:100%"><div class="tick-line"></div><div class="tick-label">6/30</div></div>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>账期计算规则</strong><br>
+  每期终止日 = <code>add_months(period_start, N) − 1天</code>，不依赖月末，N 由 billing_cycle 决定（按月=1，按季=3，按年=12）。<br><br>
+
+  <strong>FA 边界截断 → 折算账单</strong>（账单 ④）<br>
+  账单④的自然账期为 Apr 15 → May 14（30天），但 FA-A 于 Apr 30 截止。<br>
+  截断后实际账期 Apr 15 → Apr 30（16天），金额按天折算：<br>
+  <code>amount = 1000 × 16 / 30 = 533.33 元</code><br><br>
+
+  <strong>FA 切割 → 独立账单</strong>（账单 ④ vs ⑤）<br>
+  同一 fee_item 在 FA-A 下出账单 ①②③④，在 FA-B 下出账单 ⑤⑥。<br>
+  两段 period_start/period_end 不同，自动落入不同 bill_buffer key，生成两张独立账单。<br><br>
+
+  <strong>PBR 窗口裁剪</strong><br>
+  PBR 于 Jan 15 生效，Jan 1–14 的 FA-A 覆盖期不出账（period_start 取 <code>max(pbr_start, fa_start)</code>）。
+</div>
+
+<script>
+  document.querySelectorAll('.tl-track').forEach(track => {
+    [7.8, 66.1, 66.7].forEach(pct => {
+      const vl = document.createElement('div');
+      vl.className = 'vline';
+      vl.style.left = pct + '%';
+      track.appendChild(vl);
+    });
+  });
+</script>
+
+</div><!-- tab-timeline -->
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>

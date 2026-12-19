@@ -1,0 +1,41 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "property_unit",
+  "fee_item",
+  "error_message"
+ ],
+ "fields": [
+  {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "资产单位",
+   "options": "Property Unit",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fee_item",
+   "fieldtype": "Link",
+   "label": "收费项目",
+   "options": "Fee Item",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "错误信息",
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill Generation Error",
+ "owner": "Administrator",
+ "permissions": []
+}

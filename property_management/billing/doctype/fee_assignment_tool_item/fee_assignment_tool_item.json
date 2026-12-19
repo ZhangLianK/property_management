@@ -1,0 +1,36 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "fee_item",
+  "fee_rule"
+ ],
+ "fields": [
+  {
+   "fieldname": "fee_item",
+   "fieldtype": "Link",
+   "label": "收费项目",
+   "options": "Fee Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "fee_rule",
+   "fieldtype": "Link",
+   "label": "收费规则",
+   "options": "Fee Rule",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Fee Assignment Tool Item",
+ "owner": "Administrator",
+ "permissions": []
+}

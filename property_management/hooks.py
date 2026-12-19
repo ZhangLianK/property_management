@@ -48,6 +48,8 @@ doctype_js = {
 	"Property Billing Relation": "property/doctype/property_billing_relation/property_billing_relation.js",
 	"Fee Assignment": "billing/doctype/fee_assignment/fee_assignment.js",
 	"Bill": "billing/doctype/bill/bill.js",
+	"Fee Assignment Tool": "billing/doctype/fee_assignment_tool/fee_assignment_tool.js",
+	"Bill Generation Tool": "billing/doctype/bill_generation_tool/bill_generation_tool.js",
 }
 doctype_list_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}
 doctype_tree_js = {"Property Unit": "property/doctype/property_unit/property_unit_list.js"}

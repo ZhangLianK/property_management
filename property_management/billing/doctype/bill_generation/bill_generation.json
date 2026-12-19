@@ -1,47 +1,61 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "BG-.####",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
- "is_submittable": 1,
  "field_order": [
-  "naming_series",
-  "schedule",
-  "period_start",
-  "period_end",
+  "target_type",
+  "target_community",
+  "target_unit",
+  "target_bill_to_party",
+  "target_end_date",
   "column_break_1",
   "status",
   "generated_count",
+  "skipped_count",
   "error_count",
   "section_break_1",
-  "units",
+  "errors",
   "section_break_2",
   "remark"
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "BG-.####"
-  },
-  {
-   "fieldname": "schedule",
-   "fieldtype": "Link",
-   "label": "生成计划",
-   "options": "Bill Generation Schedule"
-  },
-  {
-   "fieldname": "period_start",
-   "fieldtype": "Date",
-   "label": "账期开始",
+   "fieldname": "target_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "\u76ee\u6807\u7c7b\u578b",
+   "options": "Community\nProperty Unit\nBill To Party",
    "reqd": 1
   },
   {
-   "fieldname": "period_end",
+   "depends_on": "eval:doc.target_type=='Community'",
+   "fieldname": "target_community",
+   "fieldtype": "Link",
+   "label": "\u76ee\u6807\u5c0f\u533a",
+   "options": "Community"
+  },
+  {
+   "depends_on": "eval:doc.target_type=='Property Unit'",
+   "fieldname": "target_unit",
+   "fieldtype": "Link",
+   "label": "\u76ee\u6807\u8d44\u4ea7",
+   "options": "Property Unit"
+  },
+  {
+   "depends_on": "eval:doc.target_type=='Bill To Party'",
+   "fieldname": "target_bill_to_party",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "\u76ee\u6807\u6536\u8d39\u5bf9\u8c61",
+   "options": "Bill To Party"
+  },
+  {
+   "fieldname": "target_end_date",
    "fieldtype": "Date",
-   "label": "账期结束",
+   "in_list_view": 1,
+   "label": "\u751f\u6210\u81f3\u65e5\u671f",
    "reqd": 1
   },
   {
@@ -49,37 +63,46 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Draft",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "状态",
+   "in_list_view": 1,
+   "label": "\u72b6\u6001",
    "options": "Draft\nGenerating\nGenerated\nFailed",
-   "default": "Draft",
    "read_only": 1
   },
   {
+   "default": "0",
    "fieldname": "generated_count",
    "fieldtype": "Int",
-   "label": "已生成数量",
-   "read_only": 1,
-   "default": "0"
+   "label": "\u5df2\u751f\u6210\u8d26\u5355",
+   "read_only": 1
   },
   {
+   "default": "0",
+   "fieldname": "skipped_count",
+   "fieldtype": "Int",
+   "label": "\u5df2\u8df3\u8fc7",
+   "read_only": 1
+  },
+  {
+   "default": "0",
    "fieldname": "error_count",
    "fieldtype": "Int",
-   "label": "错误数量",
-   "read_only": 1,
-   "default": "0"
+   "label": "\u9519\u8bef\u6570\u91cf",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_1",
    "fieldtype": "Section Break",
-   "label": "生成单元"
+   "label": "\u9519\u8bef\u660e\u7ec6"
   },
   {
-   "fieldname": "units",
+   "fieldname": "errors",
    "fieldtype": "Table",
-   "label": "单元列表",
-   "options": "Bill Generation Unit"
+   "label": "\u9519\u8bef\u5217\u8868",
+   "options": "Bill Generation Error",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_2",
@@ -88,15 +111,21 @@
   {
    "fieldname": "remark",
    "fieldtype": "Small Text",
-   "label": "备注"
+   "label": "\u5907\u6ce8"
   }
  ],
- "links": [],
- "modified": "2024-01-01 00:00:00",
+ "links": [
+  {
+   "group": "\u8d26\u5355",
+   "link_doctype": "Bill",
+   "link_fieldname": "bill_generation"
+  }
+ ],
+ "modified": "2026-12-05 17:59:56.472153",
  "modified_by": "Administrator",
  "module": "Billing",
  "name": "Bill Generation",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -109,12 +138,12 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "submit": 1,
-   "cancel": 1,
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

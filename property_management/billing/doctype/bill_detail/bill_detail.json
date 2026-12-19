@@ -5,6 +5,7 @@
  "engine": "InnoDB",
  "istable": 1,
  "field_order": [
+  "property_unit",
   "fee_item",
   "fee_rule",
   "description",
@@ -14,40 +15,57 @@
  ],
  "fields": [
   {
+   "fieldname": "property_unit",
+   "fieldtype": "Link",
+   "label": "资产单位",
+   "options": "Property Unit",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 3
+  },
+  {
    "fieldname": "fee_item",
    "fieldtype": "Link",
    "label": "收费项目",
    "options": "Fee Item",
-   "reqd": 1
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
   },
   {
    "fieldname": "fee_rule",
    "fieldtype": "Link",
    "label": "收费规则",
-   "options": "Fee Rule"
+   "options": "Fee Rule",
+   "in_list_view": 0,
+   "columns": 2
   },
   {
    "fieldname": "description",
    "fieldtype": "Data",
-   "label": "说明"
+   "label": "说明",
+   "in_list_view": 0
   },
   {
    "fieldname": "quantity",
    "fieldtype": "Float",
    "label": "数量",
-   "default": "1"
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "unit_price",
    "fieldtype": "Currency",
    "label": "单价",
-   "reqd": 1
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "label": "金额",
-   "reqd": 1
+   "in_list_view": 1,
+   "columns": 1
   }
  ],
  "links": [],

@@ -1,11 +1,10 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "field:party_name",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "party_name",
   "party_type",
   "phone",
@@ -18,12 +17,6 @@
   "remark"
  ],
  "fields": [
-  {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "BTP-.####"
-  },
   {
    "fieldname": "party_name",
    "fieldtype": "Data",
@@ -77,12 +70,18 @@
    "label": "备注"
   }
  ],
- "links": [],
+ "links": [
+  {
+   "group": "账务",
+   "link_doctype": "Property Billing Relation",
+   "link_fieldname": "bill_to_party"
+  }
+ ],
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Property",
  "name": "Bill To Party",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -98,6 +97,7 @@
    "write": 1
   }
  ],
+ "quick_entry": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "party_name",

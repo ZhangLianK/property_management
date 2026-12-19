@@ -8,21 +8,22 @@ from frappe import _
 # ── 模板定义 ─────────────────────────────────────────────────────────────────
 
 TEMPLATE_HEADERS = [
-	"节点类型",      # 必填
-	"项目名称",      # Project Group 必填；其他行用于定位上级
-	"小区名称",      # Community Group 及以下必填
-	"楼栋",          # Property Group 及以下填写
-	"单元",          # Unit / House 填写
-	"门牌号",        # House / Parking / Shop 填写
-	"楼层",          # House / Storage / Shop 填写
-	"面积",          # House / Storage / Shop 填写
-	"所属小区代号",  # 关联 Community doctype 的 name（可选）
+	"节点类型",      # 必填：项目/小区/楼栋/单元/住宅/停车位/储藏室/商铺
+	"项目名称",      # 项目行必填；其他行用于定位上级
+	"项目代号",      # 项目行填写，用作 Project.name（其他行可留空）
+	"小区名称",      # 小区及以下必填
+	"小区代号",      # 小区行填写，用作 Community.name（其他行可留空）
+	"楼栋",          # 楼栋及以下填写
+	"单元",          # 单元/住宅填写
+	"门牌号",        # 住宅/停车位/商铺填写
+	"楼层",          # 住宅/储藏室/商铺填写
+	"面积",          # 住宅/储藏室/商铺填写
 	"状态",          # 默认 Active
 ]
 
 VALID_NODE_TYPES = {
-	"Project Group", "Community Group", "Property Group",
-	"Unit", "House", "Parking", "Storage", "Shop",
+	"项目", "小区", "楼栋",
+	"单元", "住宅", "停车位", "储藏室", "商铺",
 }
 
 
@@ -32,22 +33,22 @@ VALID_NODE_TYPES = {
 def download_template():
 	sample_rows = [
 		TEMPLATE_HEADERS,
-		["Project Group",   "华南项目", "",        "",        "",      "",    "",  "",   "",         "Active"],
-		["Community Group", "华南项目", "南山小区", "",        "",      "",    "",  "",   "DEMO-C01", "Active"],
-		["Property Group",  "华南项目", "南山小区", "1号楼",   "",      "",    "",  "",   "DEMO-C01", "Active"],
-		["Property Group",  "华南项目", "南山小区", "2号楼",   "",      "",    "",  "",   "DEMO-C01", "Active"],
-		["Unit",            "华南项目", "南山小区", "1号楼",   "1单元", "",    "",  "",   "DEMO-C01", "Active"],
-		["Unit",            "华南项目", "南山小区", "1号楼",   "2单元", "",    "",  "",   "DEMO-C01", "Active"],
-		["Unit",            "华南项目", "南山小区", "2号楼",   "1单元", "",    "",  "",   "DEMO-C01", "Active"],
-		["Unit",            "华南项目", "南山小区", "2号楼",   "2单元", "",    "",  "",   "DEMO-C01", "Active"],
-		["House",           "华南项目", "南山小区", "1号楼",   "1单元", "101", "1", "90", "DEMO-C01", "Active"],
-		["House",           "华南项目", "南山小区", "1号楼",   "1单元", "102", "1", "90", "DEMO-C01", "Active"],
-		["House",           "华南项目", "南山小区", "1号楼",   "2单元", "101", "1", "88", "DEMO-C01", "Active"],
-		["House",           "华南项目", "南山小区", "2号楼",   "1单元", "101", "1", "90", "DEMO-C01", "Active"],
-		["House",           "华南项目", "南山小区", "2号楼",   "2单元", "101", "1", "90", "DEMO-C01", "Active"],
-		["Property Group",  "华南项目", "南山小区", "地下车库","",      "",    "",  "",   "DEMO-C01", "Active"],
-		["Parking",         "华南项目", "南山小区", "地下车库","",      "A01", "",  "",   "DEMO-C01", "Active"],
-		["Parking",         "华南项目", "南山小区", "地下车库","",      "A02", "",  "",   "DEMO-C01", "Active"],
+		["项目",   "华南项目", "HN001",  "",        "",       "",        "",      "",    "",  "",   "Active"],
+		["小区", "华南项目", "",        "南山小区", "HN-C01", "",        "",      "",    "",  "",   "Active"],
+		["楼栋",  "华南项目", "",        "南山小区", "",       "1号楼",   "",      "",    "",  "",   "Active"],
+		["楼栋",  "华南项目", "",        "南山小区", "",       "2号楼",   "",      "",    "",  "",   "Active"],
+		["单元",            "华南项目", "",        "南山小区", "",       "1号楼",   "1单元", "",    "",  "",   "Active"],
+		["单元",            "华南项目", "",        "南山小区", "",       "1号楼",   "2单元", "",    "",  "",   "Active"],
+		["单元",            "华南项目", "",        "南山小区", "",       "2号楼",   "1单元", "",    "",  "",   "Active"],
+		["单元",            "华南项目", "",        "南山小区", "",       "2号楼",   "2单元", "",    "",  "",   "Active"],
+		["住宅",           "华南项目", "",        "南山小区", "",       "1号楼",   "1单元", "101", "1", "90", "Active"],
+		["住宅",           "华南项目", "",        "南山小区", "",       "1号楼",   "1单元", "102", "1", "90", "Active"],
+		["住宅",           "华南项目", "",        "南山小区", "",       "1号楼",   "2单元", "101", "1", "88", "Active"],
+		["住宅",           "华南项目", "",        "南山小区", "",       "2号楼",   "1单元", "101", "1", "90", "Active"],
+		["住宅",           "华南项目", "",        "南山小区", "",       "2号楼",   "2单元", "101", "1", "90", "Active"],
+		["楼栋",  "华南项目", "",        "南山小区", "",       "地下车库","",      "",    "",  "",   "Active"],
+		["停车位",         "华南项目", "",        "南山小区", "",       "地下车库","",      "A01", "",  "",   "Active"],
+		["停车位",         "华南项目", "",        "南山小区", "",       "地下车库","",      "A02", "",  "",   "Active"],
 	]
 
 	output = io.StringIO()
@@ -84,6 +85,15 @@ def upload_property_units(file_url, skip_existing=1):
 
 	# key(tuple) → frappe name，同时覆盖存量和本次新建
 	cache = _build_existing_cache()
+	# 项目名 → Project.name，小区名 → Community.name
+	project_cache = {
+		r.project_name: r.name
+		for r in frappe.db.get_all("Project", fields=["name", "project_name"])
+	}
+	community_cache = {
+		r.community_name: r.name
+		for r in frappe.db.get_all("Community", fields=["name", "community_name"])
+	}
 
 	for idx, row in enumerate(rows, start=2):
 		try:
@@ -95,6 +105,37 @@ def upload_property_units(file_url, skip_existing=1):
 				errors.append({"row": idx, "msg": f"节点类型 '{r['node_type']}' 无效"})
 				continue
 
+			# 自动创建 Project
+			if r["node_type"] == "项目" and r["project"]:
+				if r["project"] not in project_cache:
+					code = r["project_code"] or r["project"]
+					if not frappe.db.exists("Project", code):
+						frappe.get_doc({
+							"doctype": "Project",
+							"project_code": code,
+							"project_name": r["project"],
+							"status": "Active",
+						}).insert(ignore_permissions=True)
+					project_cache[r["project"]] = code
+
+			# 自动创建 Community
+			if r["node_type"] == "小区" and r["community_name"]:
+				if r["community_name"] not in community_cache:
+					code = r["community_code"] or r["community_name"]
+					project_name = project_cache.get(r["project"])
+					if not project_name:
+						errors.append({"row": idx, "msg": f"创建小区前找不到项目 '{r['project']}'"})
+						continue
+					if not frappe.db.exists("Community", code):
+						frappe.get_doc({
+							"doctype": "Community",
+							"community_code": code,
+							"community_name": r["community_name"],
+							"project": project_name,
+							"status": "Active",
+						}).insert(ignore_permissions=True)
+					community_cache[r["community_name"]] = code
+
 			key = _node_key(r)
 			if key in cache:
 				skipped += 1
@@ -102,7 +143,6 @@ def upload_property_units(file_url, skip_existing=1):
 
 			parent_key = _parent_key(r)
 			if parent_key is None:
-				# Project Group 挂在 UNIT-0000
 				parent_name = "UNIT-0000"
 			else:
 				parent_name = cache.get(parent_key)
@@ -113,14 +153,16 @@ def upload_property_units(file_url, skip_existing=1):
 					})
 					continue
 
+			# community 字段：用 community_cache 查出 Community.name
+			community_id = community_cache.get(r["community_name"]) or r["community_code"] or None
+
 			unit_name = _build_unit_name(r)
 			doc = frappe.get_doc({
 				"doctype": "Property Unit",
-				"naming_series": "UNIT-.####",
 				"unit_name": unit_name,
 				"node_type": r["node_type"],
 				"parent_property_unit": parent_name,
-				"community": r["community"] or None,
+				"community": community_id,
 				"building_code": r["building"] or None,
 				"unit_no": r["unit_no"] or None,
 				"floor": frappe.utils.cint(r["floor"]) if r["floor"] else None,
@@ -148,8 +190,9 @@ def _parse_row(row):
 	return {
 		"node_type":       node_type,
 		"project":         (row.get("项目名称") or "").strip(),
+		"project_code":    (row.get("项目代号") or "").strip(),
 		"community_name":  (row.get("小区名称") or "").strip(),
-		"community":       (row.get("所属小区代号") or "").strip(),
+		"community_code":  (row.get("小区代号") or "").strip(),
 		"building":        (row.get("楼栋") or "").strip(),
 		"unit_no":         (row.get("单元") or "").strip(),
 		"door_no":         (row.get("门牌号") or "").strip(),
@@ -167,13 +210,13 @@ def _parse_row(row):
 def _node_key(r):
 	nt = r["node_type"]
 	p, c, b, u, d = r["project"], r["community_name"], r["building"], r["unit_no"], r["door_no"]
-	if nt == "Project Group":
+	if nt == "项目":
 		return ("PG", p)
-	if nt == "Community Group":
+	if nt == "小区":
 		return ("CG", p, c)
-	if nt == "Property Group":
+	if nt == "楼栋":
 		return ("BG", p, c, b)
-	if nt == "Unit":
+	if nt == "单元":
 		return ("UN", p, c, b, u)
 	# 叶子节点含门牌号和类型，同楼同单元不同门牌各自独立
 	return ("LF", p, c, b, u, d, nt)
@@ -182,13 +225,13 @@ def _node_key(r):
 def _parent_key(r):
 	nt = r["node_type"]
 	p, c, b, u = r["project"], r["community_name"], r["building"], r["unit_no"]
-	if nt == "Project Group":
+	if nt == "项目":
 		return None  # 父节点为固定根 UNIT-0000
-	if nt == "Community Group":
+	if nt == "小区":
 		return ("PG", p)
-	if nt == "Property Group":
+	if nt == "楼栋":
 		return ("CG", p, c)
-	if nt == "Unit":
+	if nt == "单元":
 		return ("BG", p, c, b)
 	# House / Parking / Storage / Shop
 	if u:
@@ -206,19 +249,19 @@ def _key_desc(key):
 def _build_unit_name(r):
 	nt = r["node_type"]
 	b, u, d = r["building"], r["unit_no"], r["door_no"]
-	if nt == "Project Group":
+	if nt == "项目":
 		return r["project"]
-	if nt == "Community Group":
+	if nt == "小区":
 		return r["community_name"]
-	if nt == "Property Group":
+	if nt == "楼栋":
 		return b
-	if nt == "Unit":
+	if nt == "单元":
 		return f"{b}{u}"
-	if nt == "House":
+	if nt == "住宅":
 		return f"{b}{u}{d}室" if u else f"{b}{d}室"
-	if nt == "Parking":
+	if nt == "停车位":
 		return f"车位{d}" if d else f"{b}车位"
-	if nt in ("Storage", "Shop"):
+	if nt in ("储藏室", "商铺"):
 		return f"{b}{u}{d}" if u else f"{b}{d}"
 	return d or b
 
@@ -242,19 +285,19 @@ def _build_existing_cache():
 		if not node:
 			return None
 		nt = node.node_type
-		if nt == "Project Group":
+		if nt == "项目":
 			return (node.unit_name, "", "", "", "", nt)
-		if nt == "Community Group":
+		if nt == "小区":
 			parent_path = get_path(node.parent_property_unit)
 			if not parent_path:
 				return None
 			return (parent_path[0], node.unit_name, "", "", "", nt)
-		if nt == "Property Group":
+		if nt == "楼栋":
 			parent_path = get_path(node.parent_property_unit)
 			if not parent_path:
 				return None
 			return (parent_path[0], parent_path[1], node.unit_name, "", "", nt)
-		if nt == "Unit":
+		if nt == "单元":
 			parent_path = get_path(node.parent_property_unit)
 			if not parent_path:
 				return None

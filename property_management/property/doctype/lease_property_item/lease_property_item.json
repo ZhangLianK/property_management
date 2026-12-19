@@ -6,6 +6,7 @@
  "istable": 1,
  "field_order": [
   "property_unit",
+  "node_type",
   "rent_amount"
  ],
  "fields": [
@@ -15,12 +16,22 @@
    "label": "资产单位",
    "options": "Property Unit",
    "reqd": 1,
+   "in_list_view": 1,
    "filters": "[['Property Unit','is_group','=',0]]"
+  },
+  {
+   "fieldname": "node_type",
+   "fieldtype": "Data",
+   "label": "节点类型",
+   "fetch_from": "property_unit.node_type",
+   "read_only": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "rent_amount",
    "fieldtype": "Currency",
-   "label": "月租金"
+   "label": "月租金",
+   "in_list_view": 1
   }
  ],
  "links": [],

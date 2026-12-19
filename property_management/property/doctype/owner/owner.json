@@ -1,11 +1,10 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "field:owner_name",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "owner_name",
   "id_type",
   "id_number",
@@ -14,18 +13,14 @@
   "email",
   "section_break_1",
   "address",
-  "remark"
+  "remark",
+  "bill_to_party"
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "OWN-.####"
-  },
-  {
    "fieldname": "owner_name",
    "fieldtype": "Data",
+   "in_quick_entry": 1,
    "label": "业主姓名",
    "reqd": 1
   },
@@ -47,11 +42,13 @@
   {
    "fieldname": "phone",
    "fieldtype": "Data",
+   "in_quick_entry": 1,
    "label": "手机号码"
   },
   {
    "fieldname": "email",
    "fieldtype": "Data",
+   "in_quick_entry": 1,
    "label": "邮箱"
   },
   {
@@ -67,15 +64,29 @@
    "fieldname": "remark",
    "fieldtype": "Small Text",
    "label": "备注"
+  },
+  {
+   "fieldname": "bill_to_party",
+   "fieldtype": "Link",
+   "label": "收费方档案",
+   "options": "Bill To Party",
+   "read_only": 1
   }
  ],
- "links": [],
+ "links": [
+  {
+   "group": "资产",
+   "link_doctype": "Property Unit",
+   "link_fieldname": "property_owner"
+  }
+ ],
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Property",
  "name": "Owner",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
+ "quick_entry": 1,
  "permissions": [
   {
    "create": 1,

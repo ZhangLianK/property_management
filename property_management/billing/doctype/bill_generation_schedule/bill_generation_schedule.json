@@ -1,11 +1,10 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "BGS-.####",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "schedule_name",
   "target_type",
   "target_project",
@@ -23,12 +22,6 @@
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "BGS-.####"
-  },
-  {
    "fieldname": "schedule_name",
    "fieldtype": "Data",
    "label": "计划名称",
@@ -38,7 +31,7 @@
    "fieldname": "target_type",
    "fieldtype": "Select",
    "label": "目标类型",
-   "options": "Project\nCommunity\nProperty Unit",
+   "options": "项目\n小区\n资产单位",
    "reqd": 1
   },
   {
@@ -46,21 +39,21 @@
    "fieldtype": "Link",
    "label": "目标项目",
    "options": "Project",
-   "depends_on": "eval:doc.target_type=='Project'"
+   "depends_on": "eval:doc.target_type=='项目'"
   },
   {
    "fieldname": "target_community",
    "fieldtype": "Link",
    "label": "目标小区",
    "options": "Community",
-   "depends_on": "eval:doc.target_type=='Community'"
+   "depends_on": "eval:doc.target_type=='小区'"
   },
   {
    "fieldname": "target_unit",
    "fieldtype": "Link",
-   "label": "目标单元",
+   "label": "目标资产单位",
    "options": "Property Unit",
-   "depends_on": "eval:doc.target_type=='Property Unit'"
+   "depends_on": "eval:doc.target_type=='资产单位'"
   },
   {
    "fieldname": "column_break_1",
@@ -116,7 +109,7 @@
  "modified_by": "Administrator",
  "module": "Billing",
  "name": "Bill Generation Schedule",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2024-01-01 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "issingle": 1,
+ "field_order": [
+  "scope_section",
+  "target_type",
+  "target_community",
+  "target_unit",
+  "target_bill_to_party",
+  "target_end_date",
+  "result_section",
+  "result_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "scope_section",
+   "fieldtype": "Section Break",
+   "label": "生成范围"
+  },
+  {
+   "fieldname": "target_type",
+   "fieldtype": "Select",
+   "label": "目标类型",
+   "options": "\n小区\n楼栋\n单元\n资产单位\n收费对象",
+   "reqd": 0
+  },
+  {
+   "fieldname": "target_community",
+   "fieldtype": "Link",
+   "label": "目标小区",
+   "options": "Community",
+   "depends_on": "eval:doc.target_type=='小区'"
+  },
+  {
+   "fieldname": "target_unit",
+   "fieldtype": "Link",
+   "label": "目标资产节点",
+   "options": "Property Unit",
+   "depends_on": "eval:['楼栋','单元','资产单位'].includes(doc.target_type)"
+  },
+  {
+   "fieldname": "target_bill_to_party",
+   "fieldtype": "Link",
+   "label": "目标收费对象",
+   "options": "Bill To Party",
+   "depends_on": "eval:doc.target_type=='收费对象'"
+  },
+  {
+   "fieldname": "target_end_date",
+   "fieldtype": "Date",
+   "label": "生成至日期",
+   "description": "生成该日期所在账期及之前所有未出账账期"
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "执行结果"
+  },
+  {
+   "fieldname": "result_html",
+   "fieldtype": "HTML",
+   "label": "执行结果"
+  }
+ ],
+ "links": [],
+ "modified": "2024-01-01 00:00:00",
+ "modified_by": "Administrator",
+ "module": "Billing",
+ "name": "Bill Generation Tool",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "track_changes": 0
+}

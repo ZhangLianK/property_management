@@ -38,7 +38,13 @@
    "reqd": 1
   }
  ],
- "links": [],
+ "links": [
+  {
+   "group": "小区",
+   "link_doctype": "Community",
+   "link_fieldname": "project"
+  }
+ ],
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Property",

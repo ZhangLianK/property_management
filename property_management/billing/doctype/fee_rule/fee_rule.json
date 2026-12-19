@@ -1,11 +1,11 @@
 {
  "actions": [],
- "autoname": "field:rule_name",
+ "autoname": "RULE-.####",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "rule_name",
+  "title",
   "fee_item",
   "calculation_method",
   "column_break_1",
@@ -19,25 +19,27 @@
  ],
  "fields": [
   {
-   "fieldname": "rule_name",
+   "fieldname": "title",
    "fieldtype": "Data",
-   "label": "规则名称",
-   "reqd": 1,
-   "unique": 1
+   "label": "规则标题",
+   "read_only": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "fee_item",
    "fieldtype": "Link",
    "label": "收费项目",
    "options": "Fee Item",
-   "reqd": 1
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "calculation_method",
    "fieldtype": "Select",
    "label": "计算方式",
-   "options": "Fixed\nPer Area\nTiered",
-   "reqd": 1
+   "options": "固定金额\n按面积\n阶梯",
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "column_break_1",
@@ -46,14 +48,16 @@
   {
    "fieldname": "unit_price",
    "fieldtype": "Currency",
-   "label": "单价"
+   "label": "单价",
+   "in_list_view": 1
   },
   {
    "fieldname": "billing_cycle",
    "fieldtype": "Select",
    "label": "账期类型",
-   "options": "Monthly\nQuarterly\nYearly",
-   "reqd": 1
+   "options": "按月\n按季\n按年",
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "status",
@@ -89,7 +93,7 @@
  "modified_by": "Administrator",
  "module": "Billing",
  "name": "Fee Rule",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {
@@ -107,6 +111,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
- "title_field": "rule_name",
+ "title_field": "title",
+ "show_title_field_in_link": 1,
  "track_changes": 1
 }

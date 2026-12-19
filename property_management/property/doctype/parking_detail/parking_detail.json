@@ -15,18 +15,21 @@
    "fieldtype": "Select",
    "label": "信息类型",
    "options": "车位类型\n车牌号\n其他",
-   "reqd": 1
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "detail_value",
    "fieldtype": "Data",
    "label": "内容",
-   "reqd": 1
+   "reqd": 1,
+   "in_list_view": 1
   },
   {
    "fieldname": "remark",
    "fieldtype": "Small Text",
-   "label": "备注"
+   "label": "备注",
+   "in_list_view": 1
   }
  ],
  "links": [],

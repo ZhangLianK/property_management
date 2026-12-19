@@ -1,13 +1,13 @@
 {
  "actions": [],
  "allow_on_submit": 1,
- "autoname": "naming_series:",
+ "autoname": "PBR-.####",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "is_submittable": 1,
  "field_order": [
-  "naming_series",
+  "amended_from",
   "property_unit",
   "bill_to_party",
   "relation_type",
@@ -16,18 +16,25 @@
   "end_date",
   "section_break_1",
   "source_lease",
-  "remark"
+  "remark",
+  "section_break_progress",
+  "billing_progress"
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "PBR-.####"
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Property Billing Relation",
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "property_unit",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "资产单位",
    "options": "Property Unit",
    "reqd": 1,
@@ -36,6 +43,8 @@
   {
    "fieldname": "bill_to_party",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "收费对象",
    "options": "Bill To Party",
    "reqd": 1
@@ -43,6 +52,8 @@
   {
    "fieldname": "relation_type",
    "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "关系类型",
    "options": "Owner\nTenant\nOther",
    "reqd": 1
@@ -54,14 +65,18 @@
   {
    "fieldname": "start_date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "开始日期",
    "reqd": 1
   },
   {
    "fieldname": "end_date",
    "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "结束日期",
-   "allow_on_submit": 1
+   "allow_on_submit": 1,
+   "read_only_depends_on": "eval:doc.source_lease"
   },
   {
    "fieldname": "section_break_1",
@@ -78,6 +93,18 @@
    "fieldname": "remark",
    "fieldtype": "Small Text",
    "label": "备注"
+  },
+  {
+   "fieldname": "section_break_progress",
+   "fieldtype": "Section Break",
+   "label": "出账进度"
+  },
+  {
+   "fieldname": "billing_progress",
+   "fieldtype": "Table",
+   "label": "收费项目出账进度",
+   "options": "Billing Progress Item",
+   "allow_on_submit": 1
   }
  ],
  "links": [],
@@ -85,7 +112,7 @@
  "modified_by": "Administrator",
  "module": "Property",
  "name": "Property Billing Relation",
- "naming_rule": "By \"Naming Series\" field",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

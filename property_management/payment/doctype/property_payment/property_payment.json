@@ -1,12 +1,12 @@
 {
  "actions": [],
- "autoname": "naming_series:",
+ "autoname": "PAY-.####",
  "creation": "2024-01-01 00:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "is_submittable": 1,
  "field_order": [
-  "naming_series",
+  "amended_from",
   "bill_to_party",
   "payment_date",
   "payment_method",
@@ -20,10 +20,13 @@
  ],
  "fields": [
   {
-   "fieldname": "naming_series",
-   "fieldtype": "Series",
-   "label": "编号系列",
-   "options": "PAY-.####"
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Property Payment",
+   "print_hide": 1,
+   "read_only": 1
   },
   {
    "fieldname": "bill_to_party",
@@ -86,8 +89,8 @@
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Payment",
- "name": "Payment Entry",
- "naming_rule": "By \"Naming Series\" field",
+ "name": "Property Payment",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

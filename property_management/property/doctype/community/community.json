@@ -46,7 +46,13 @@
    "reqd": 1
   }
  ],
- "links": [],
+ "links": [
+  {
+   "group": "资产单位",
+   "link_doctype": "Property Unit",
+   "link_fieldname": "community"
+  }
+ ],
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Property",
@@ -69,5 +75,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "title_field": "community_name",
+ "show_title_field_in_link": 1,
  "track_changes": 1
 }
