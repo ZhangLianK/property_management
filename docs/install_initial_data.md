@@ -140,12 +140,14 @@ after_install
 虚拟根和项目资产节点未指定 community；小区及以下节点使用 DEMO-C01。
 住宅节点写入 floor、area、building_code；2号楼单元及住宅额外写入 unit_no。
 Property Unit.validate 根据节点类型设置 is_group，before_save 计算 full_path。
+Property Unit 使用 Frappe NestedSet，节点创建、移动、删除时自动维护 lft/rgt 和 old_parent；安装创建资产时同样生效。升级现有站点时，post_model_sync 补丁重建旧索引并同步 old_parent。
 没有给这些资产指定业主，也没有填充 House Detail 或 Parking Detail 子表。
 
 示例资产去重同时比较名称、节点类型、小区和父节点。
 同名但位于其他小区、楼栋或单元的节点不会被复用，安装函数会在目标范围内补建节点。
 项目节点等允许小区为空；空小区、空父节点会同时匹配数据库中的 NULL 和空字符串，不会忽略相应范围条件。
 同范围的已有节点会原样保留，不覆盖面积、业主、状态或其他字段，不移动已有资产。
+移动分组时，索引更新和后代完整地址更新处于同一事务，地址更新函数不自行提交。
 
 ## 工作区：1 个
 

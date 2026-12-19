@@ -1,23 +1,32 @@
 import frappe
-from frappe.model.document import Document
+from frappe.utils.nestedset import NestedSet
 
 
 GROUP_NODE_TYPES = {"项目", "小区", "楼栋", "单元"}
 
 
-class PropertyUnit(Document):
+class PropertyUnit(NestedSet):
 	def validate(self):
 		self.is_group = 1 if self.node_type in GROUP_NODE_TYPES else 0
 
 	def before_save(self):
+		previous = self.get_doc_before_save()
+		if previous:
+			# Child inserts can change these fields without changing the parent's modified time.
+			for field in ("lft", "rgt", "old_parent"):
+				self.set(field, previous.get(field))
 		self.full_path = _compute_full_path(self.name, self.unit_name, self.parent_property_unit)
 
 	def on_update(self):
 		old_parent = self.get_doc_before_save()
-		if old_parent and old_parent.get("parent_property_unit") != self.parent_property_unit:
+		parent_changed = old_parent and old_parent.get("parent_property_unit") != self.parent_property_unit
+		# NestedSet reloads the document, so capture the previous parent first.
+		super().on_update()
+		if parent_changed:
 			_cascade_update_full_path(self.name)
 
 	def after_rename(self, old_name, new_name, merge=False):
+		super().after_rename(old_name, new_name, merge=merge)
 		_cascade_update_full_path(new_name)
 
 
@@ -72,8 +81,6 @@ def _cascade_update_full_path(root_name):
 	for node_name in targets:
 		path = build_path(node_name)
 		frappe.db.set_value("Property Unit", node_name, "full_path", path, update_modified=False)
-
-	frappe.db.commit()
 
 
 @frappe.whitelist()
