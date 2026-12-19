@@ -29,7 +29,7 @@
    "fieldname": "project",
    "fieldtype": "Link",
    "label": "所属项目",
-   "options": "Project",
+   "options": "Property Project",
    "reqd": 1
   },
   {

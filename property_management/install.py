@@ -141,10 +141,10 @@ def create_sample_data():
 
 
 def _create_project():
-	if frappe.db.exists("Project", "DEMO"):
+	if frappe.db.exists("Property Project", "DEMO"):
 		return
 	frappe.get_doc({
-		"doctype": "Project",
+		"doctype": "Property Project",
 		"project_code": "DEMO",
 		"project_name": "示例项目",
 		"address": "某市某区某街道1号",

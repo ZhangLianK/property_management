@@ -1,7 +1,7 @@
 # 应用安装时的数据写入清单
 
-核对日期：2026-12-05。范围：当前 property_management 应用源码和本地 Frappe 安装流程。
-本次通过源码检查及内存中的安装函数调用追踪整理，没有重新安装应用或连接数据库写入数据。
+核对日期：2026-12-20。范围：当前 property_management 应用源码和本地 Frappe 安装流程。
+清单最初于 2026-12-05 通过源码及内存调用追踪整理；2026-12-20 已通过全新站点实际安装验证初始数量、资产树索引及 Property Project 类型，并验证已有站点的项目重命名迁移。
 数量按“成功安装到没有这些同名业务记录的站点”计算，实际新增数量受已有数据及安装是否成功影响。
 
 ## 安装入口和执行顺序
@@ -13,7 +13,7 @@ after_install = "property_management.install.after_install"
 ```
 
 当前没有启用 before_install、after_sync、after_migrate 或自定义 scheduler_events。
-`property_management/patches.txt` 的两个区段也没有登记任何补丁。
+`property_management/patches.txt` 已登记两个升级补丁：pre_model_sync 将本应用的旧 `Project` 重命名为 `Property Project`，post_model_sync 重建旧资产树索引。新安装直接同步 `Property Project`，无需迁移旧项目。
 
 Frappe 安装流程先创建模块并同步 DocType、Workspace 等定义，登记已安装应用，再调用 after_install。
 应用安装钩子的调用顺序如下：
@@ -39,12 +39,12 @@ after_install
 | Fee Item | 7 | 收费科目 | 按 fee_name 跳过 |
 | Fee Rule | 8 | 月度收费规则 | 按费用项目、计算方式、周期、单价及完整阶梯配置跳过 |
 | Fee Rule Tier | 6 行 | 水费、电费各 3 行阶梯 | 跟随新 Fee Rule 创建 |
-| Project | 1 | DEMO / 示例项目 | 按 name = DEMO 跳过 |
+| Property Project | 1 | DEMO / 示例项目 | 按 name = DEMO 跳过 |
 | Community | 1 | DEMO-C01 / 示例小区 | 按 name = DEMO-C01 跳过 |
 | Property Unit | 19 | 8 个分组、11 个叶子资产 | 根节点按固定 name，其余按 unit_name + node_type + community + parent_property_unit 查询 |
 
 共 36 条业务主记录，另有 6 行 Fee Rule Tier 子表记录。
-以上 Fee Item、Fee Rule、Project、Community、Property Unit 均以 Active 状态创建。
+以上 Fee Item、Fee Rule、Property Project、Community、Property Unit 均以 Active 状态创建。
 
 ## 收费项目：7 个
 
@@ -106,7 +106,8 @@ after_install
 
 ## 示例项目、小区和资产树
 
-项目：name / project_code = DEMO，project_name = 示例项目。
+项目（Property Project）：name / project_code = DEMO，project_name = 示例项目。
+小区的 `project` 字段名称保留，Link 目标为 `Property Project`；出账计划的 `target_project` 和工作区项目入口也使用新类型。已有站点升级保留项目编号、字段和关联，补丁不会重命名其他模块（如 ERPNext）的 `Project`。
 小区：name / community_code = DEMO-C01，community_name = 示例小区，project = DEMO。
 二者 address 均为“某市某区某街道1号”。
 

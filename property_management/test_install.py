@@ -279,7 +279,7 @@ class TestInitializationTransactions(TestCase):
 	def _assert_complete_initialization(self):
 		for doctype, expected in (
 			("Fee Item", 7), ("Fee Rule", 8), ("Fee Rule Tier", 6),
-			("Project", 1), ("Community", 1), ("Property Unit", 20),
+			("Property Project", 1), ("Community", 1), ("Property Unit", 20),
 		):
 			self.assertEqual(len(self.database.get_all(doctype, {}, "name")), expected, doctype)
 		for key, value in self.before.items():
@@ -296,7 +296,7 @@ class TestInitializationTransactions(TestCase):
 		self._assert_complete_initialization()
 
 	def test_failure_in_each_stage_rolls_back_all_new_data_and_propagates_error(self):
-		for doctype in ("Fee Item", "Fee Rule", "Fee Rule Tier", "Project", "Community", "Property Unit"):
+		for doctype in ("Fee Item", "Fee Rule", "Fee Rule Tier", "Property Project", "Community", "Property Unit"):
 			with self.subTest(doctype=doctype):
 				self.database.fail_doctype = doctype
 				with self.assertRaises(RuntimeError) as caught:
@@ -365,7 +365,7 @@ class _InitializationDatabase:
 		doctype = doc["doctype"]
 		name = set_name or doc.get("name")
 		if not name:
-			name_field = {"Fee Item": "fee_name", "Project": "project_code", "Community": "community_code"}.get(doctype)
+			name_field = {"Fee Item": "fee_name", "Property Project": "project_code", "Community": "community_code"}.get(doctype)
 			name = doc.get(name_field) if name_field else None
 		if not name:
 			name = f"TEST-TXN-{len(self.snapshot()) + 1}"

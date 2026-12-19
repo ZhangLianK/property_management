@@ -16,9 +16,11 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 
 ### 一、基础档案
 
-#### Project（项目）
+#### Property Project（物业项目）
 顶层组织单位，代表一个物业项目。
 
+- 使用 `Property Project` DocType，避免与 ERPNext 的 `Project` 冲突。
+- 新安装直接创建 `Property Project`；已有站点执行 `bench --site <site> migrate`，模型同步前的补丁将 Property 模块的旧 `Project` 重命名，保留项目编号、字段及业务关联。其他模块的 `Project` 不受影响；若两种物业项目类型同时存在，迁移会停止并提示检查，避免覆盖数据。
 - Connections 中可查看该项目下所有小区
 
 #### Community（小区）
@@ -321,7 +323,7 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 |---|---|---|
 | 节点类型 | 见节点类型说明 | ✓ |
 | 项目名称 | 所属项目名称 | ✓ |
-| 项目代号 | Project Group 行填写，作为 Project 记录的唯一标识；留空时用项目名称代替 | |
+| 项目代号 | Project Group 行填写，作为 Property Project 记录的唯一标识；留空时用项目名称代替 | |
 | 小区名称 | 所属小区名称（Community Group 及以下填写） | |
 | 小区代号 | Community Group 行填写，作为 Community 记录的唯一标识；留空时用小区名称代替 | |
 | 楼栋 | 楼栋/分组名称（Property Group 及以下填写） | |
@@ -333,10 +335,10 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 
 ### 自动创建项目和小区
 
-上传时，系统会根据 CSV 内容自动创建对应的 **Project** 和 **Community** 档案：
+上传时，系统会根据 CSV 内容自动创建对应的 **Property Project** 和 **Community** 档案：
 
-- `Project Group` 行 → 自动检查并创建 Project（以"项目代号"为 name，代号留空则用项目名称）
-- `Community Group` 行 → 自动检查并创建 Community（以"小区代号"为 name，代号留空则用小区名称），并关联上方的 Project
+- `Project Group` 行 → 自动检查并创建 Property Project（以"项目代号"为 name，代号留空则用项目名称）
+- `Community Group` 行 → 自动检查并创建 Community（以"小区代号"为 name，代号留空则用小区名称），并关联上方的 Property Project
 
 ### 父子关系推断规则
 

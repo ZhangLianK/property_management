@@ -38,7 +38,7 @@
    "fieldname": "target_project",
    "fieldtype": "Link",
    "label": "目标项目",
-   "options": "Project",
+   "options": "Property Project",
    "depends_on": "eval:doc.target_type=='项目'"
   },
   {

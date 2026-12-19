@@ -48,7 +48,7 @@
  "modified": "2024-01-01 00:00:00",
  "modified_by": "Administrator",
  "module": "Property",
- "name": "Project",
+ "name": "Property Project",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

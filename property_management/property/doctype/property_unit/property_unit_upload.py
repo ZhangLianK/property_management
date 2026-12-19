@@ -10,7 +10,7 @@ from frappe import _
 TEMPLATE_HEADERS = [
 	"节点类型",      # 必填：项目/小区/楼栋/单元/住宅/停车位/储藏室/商铺
 	"项目名称",      # 项目行必填；其他行用于定位上级
-	"项目代号",      # 项目行填写，用作 Project.name（其他行可留空）
+	"项目代号",      # 项目行填写，用作 Property Project.name（其他行可留空）
 	"小区名称",      # 小区及以下必填
 	"小区代号",      # 小区行填写，用作 Community.name（其他行可留空）
 	"楼栋",          # 楼栋及以下填写
@@ -85,10 +85,10 @@ def upload_property_units(file_url, skip_existing=1):
 
 	# key(tuple) → frappe name，同时覆盖存量和本次新建
 	cache = _build_existing_cache()
-	# 项目名 → Project.name，小区名 → Community.name
+	# 项目名 → Property Project.name，小区名 → Community.name
 	project_cache = {
 		r.project_name: r.name
-		for r in frappe.db.get_all("Project", fields=["name", "project_name"])
+		for r in frappe.db.get_all("Property Project", fields=["name", "project_name"])
 	}
 	community_cache = {
 		r.community_name: r.name
@@ -105,13 +105,13 @@ def upload_property_units(file_url, skip_existing=1):
 				errors.append({"row": idx, "msg": f"节点类型 '{r['node_type']}' 无效"})
 				continue
 
-			# 自动创建 Project
+			# 自动创建 Property Project
 			if r["node_type"] == "项目" and r["project"]:
 				if r["project"] not in project_cache:
 					code = r["project_code"] or r["project"]
-					if not frappe.db.exists("Project", code):
+					if not frappe.db.exists("Property Project", code):
 						frappe.get_doc({
-							"doctype": "Project",
+							"doctype": "Property Project",
 							"project_code": code,
 							"project_name": r["project"],
 							"status": "Active",
