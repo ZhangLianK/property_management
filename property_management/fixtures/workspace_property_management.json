@@ -307,5 +307,6 @@
    "type": "DocType"
   }
  ],
- "title": "Property Management"
+ "title": "Property Management",
+ "type": "Workspace"
 }

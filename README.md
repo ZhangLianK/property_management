@@ -12,6 +12,7 @@ Desk 侧边栏的“物业管理”工作区提供资产、业主、收费关系
 中文界面显示“物业管理”，内部名称、标签和标题统一为 `Property Management`，访问路径为 `/app/property-management`。
 
 Workspace 定义位于 `property_management/property/workspace/property_management/property_management.json`，归属已注册的 Property 模块；fixture 同步保留相同配置。
+两份 JSON 定义均显式设置顶层 `type: "Workspace"`，满足 Frappe v16 的必填要求，避免安装或迁移时出现工作区类型缺失错误。
 新站点或更新应用后执行 `bench --site <site> migrate` 同步工作区。
 
 ### 一、基础档案
