@@ -1,2 +1,20 @@
 Property Management,物业管理,
 Property Project,物业项目,
+Property,资产,Property Management Module
+Billing,账单,Property Management Module
+Payment,收款,Property Management Module
+Community,小区,
+Lease,租约,
+Bill To Party,收费方档案,
+Property Unit,资产单位,
+Property Billing Relation,资产收费关系,
+Property Payment,收款单,
+Bill,账单,
+Fee Item,费用项目,
+Fee Rule,费用规则,
+Fee Assignment,费用分配,
+Bill Generation,出账记录,
+Fee Assignment Tool,费用分配工具,
+Bill Generation Tool,出账工具,
+Bill Generation Schedule,账单生成调度,
+Flow,流程,

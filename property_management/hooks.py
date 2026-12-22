@@ -10,16 +10,19 @@ app_license = "mit"
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "property_management",
-# 		"logo": "/assets/property_management/logo.png",
-# 		"title": "Property Management",
-# 		"route": "/property_management",
-# 		"has_permission": "property_management.api.permission.has_app_permission"
-# 	}
-# ]
+app_logo_url = "/assets/property_management/images/property-management.svg"
+
+add_to_apps_screen = [
+	{
+		"name": app_name,
+		"logo": app_logo_url,
+		"title": app_title,
+		"route": "/desk/property-management",
+		"has_permission": "property_management.permissions.has_app_permission",
+	}
+]
+
+boot_session = "property_management.boot.boot_session"
 
 # Includes in <head>
 # ------------------
@@ -91,10 +94,6 @@ doctype_tree_js = {"Property Unit": "property/doctype/property_unit/property_uni
 
 # before_install = "property_management.install.before_install"
 after_install = "property_management.install.after_install"
-
-override_whitelisted_methods = {
-	"frappe.desk.treeview.get_children": "property_management.overrides.treeview.get_children"
-}
 
 # Uninstallation
 # ------------

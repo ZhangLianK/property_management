@@ -8,6 +8,14 @@
 
 ### 物业管理工作区
 
+物业应用的 Property、Billing、Payment 模块在侧栏标题和模块菜单中分别显示为“资产”“账单”“收款”。应用使用专用翻译上下文 `Property Management Module` 并通过 `boot_session` 设置默认显示标签，保留其他应用的通用模块翻译、模块标识及用户自定义侧栏标题。
+
+页面标题、侧栏菜单及 DocType 名称通过 `translations/zh.csv` 翻译：Community → 小区、Lease → 租约、Bill To Party → 收费方档案、Property Unit → 资产单位、Property Billing Relation → 资产收费关系、Property Payment → 收款单。Bill 统一显示为“账单”；费用项目、费用规则、费用分配及出账工具/调度也提供中文名称。更新后执行站点 `clear-cache` 并刷新浏览器，无需为名称翻译执行数据库迁移。
+
+Frappe v16 的应用页面及应用切换器显示“物业管理”按钮，使用应用自带的楼宇图标，点击进入 `/desk/property-management` 工作区。具有 Property Unit、Bill 或 Property Payment 读取权限的用户可看到入口；各业务页面仍按原 DocType 权限访问。
+
+入口通过 `hooks.py` 的 `add_to_apps_screen` 注册，新安装直接生效；更新应用后清理站点缓存并刷新页面。
+
 Desk 侧边栏的“物业管理”工作区提供资产、业主、收费关系、费用配置、出账与收款入口。
 中文界面显示“物业管理”，内部名称、标签和标题统一为 `Property Management`，访问路径为 `/app/property-management`。
 
@@ -78,6 +86,8 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 | 车位详情子表 | Parking |
 
 **列表视图：** 默认只显示叶子节点（非分组），显示名称、节点类型、所属小区、楼栋代号列。
+
+资产树使用本应用专用的节点查询接口；根节点通过标准“未设置”筛选兼容 NULL 和空字符串，分支查询按父节点匹配，保持读取权限检查并返回全部子节点。避免将 SQL 表达式作为筛选字段传入 Frappe v16。其他 DocType 使用框架标准树查询；展开全部和移动节点继续使用同一资产树接口。CSV 上传成功后刷新当前树或列表视图。
 
 **树索引维护：** 新增、移动及删除节点时自动维护 `lft/rgt` 索引；移动分组时同步更新其后代的完整地址，整个操作使用同一事务。叶子节点和空分组可按标准流程删除，有子节点的分组会被阻止直接删除。
 
@@ -402,6 +412,23 @@ cd $PATH_TO_YOUR_BENCH
 bench get-app $URL_OF_THIS_REPO --branch develop
 bench install-app property_management
 ```
+
+## 本地 v16 开发
+
+当前开发站点为 property-v16.localhost，bench 位于 /Users/alvin/frappe-venv-v16/frappe-bench-property。
+bench 与站点启用开发模式，通过标准 bench start 运行 Python 自动重载和前端 bench watch。
+已纳入 bundle 的前端文件保存后自动编译；表单、列表、树 JS 和直接引用的静态文件需刷新页面。
+DocType JSON、Workspace、fixtures 或补丁变更后执行 migrate；hooks、翻译及权限变更后执行 clear-cache 并刷新。
+新增或删除 bundle 时重启监听或执行 bench build --app property_management。
+后台 worker / scheduler 已加载的代码及启动配置变更后，使用父目录的 Stop / Start 脚本重启本环境。
+
+~~~bash
+source /Users/alvin/frappe-venv-v16/activate-v16.sh
+bench --site property-v16.localhost migrate
+bench --site property-v16.localhost clear-cache
+~~~
+
+VS Code 工作区提供启动、停止、重启、迁移和清缓存任务，详细流程见 /Users/alvin/frappe-venv-v16/README.md。
 
 ### License
 

@@ -1,18 +1,19 @@
 frappe.listview_settings["Property Unit"] = {
 	onload(listview) {
 		listview.filter_area.add([["Property Unit", "is_group", "=", 0]]);
-		_add_upload_buttons(listview.page);
+		_add_upload_buttons(listview.page, () => listview.refresh());
 	},
 };
 
 frappe.treeview_settings["Property Unit"] = {
+	get_tree_nodes: "property_management.overrides.treeview.get_children",
 	get_label(node) {
 		const title = node.data.title || node.label;
 		const parts = title.split(" > ");
 		return frappe.utils.escape_html(parts[parts.length - 1]);
 	},
 	onload(treeview) {
-		_add_upload_buttons(treeview.page);
+		_add_upload_buttons(treeview.page, () => treeview.make_tree());
 		// 推迟到 set_menu_item 执行完毕后，再向 Actions 注入按钮
 		setTimeout(() => {
 			treeview.page.add_action_item(__("按业主生成收费关系"), () => {
@@ -25,8 +26,8 @@ frappe.treeview_settings["Property Unit"] = {
 	},
 };
 
-function _add_upload_buttons(page) {
-	page.add_action_item(__("上传主数据"), () => show_upload_dialog());
+function _add_upload_buttons(page, refresh) {
+	page.add_action_item(__("上传主数据"), () => show_upload_dialog(refresh));
 	page.add_action_item(__("下载模板"), () => {
 		window.open(
 			"/api/method/property_management.property.doctype.property_unit.property_unit_upload.download_template",
@@ -157,7 +158,7 @@ function _show_confirm_dialog(units, group_label) {
 	d.show();
 }
 
-function show_upload_dialog() {
+function show_upload_dialog(refresh) {
 	const dialog = new frappe.ui.Dialog({
 		title: "上传资产单位主数据",
 		fields: [
@@ -208,7 +209,7 @@ function show_upload_dialog() {
 						}
 						frappe.msgprint({ title: "上传结果", message: msg, indicator: errors.length ? "orange" : "green" });
 						dialog.hide();
-						cur_list.refresh();
+						refresh?.();
 					}
 				},
 				error() {
