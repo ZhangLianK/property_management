@@ -1,9 +1,17 @@
 import frappe
 from frappe.model.document import Document
 from frappe.utils import getdate, add_days
+from property_management.property.validation import validate_date_range, validate_leaf_unit
 
 
 class PropertyBillingRelation(Document):
+	def validate(self):
+		validate_leaf_unit(self.property_unit)
+		validate_date_range(self.start_date, self.end_date)
+
+	def before_update_after_submit(self):
+		self.validate()
+
 	def before_submit(self):
 		"""
 		提交前自动截止同一资产下与本记录日期有交集的所有有效 PBR。

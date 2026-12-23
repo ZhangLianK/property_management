@@ -1,4 +1,5 @@
 {
+ "allow_import": 1,
  "actions": [],
  "autoname": "field:party_name",
  "creation": "2024-01-01 00:00:00",
@@ -89,6 +90,7 @@
    "delete": 1,
    "email": 1,
    "export": 1,
+   "import": 1,
    "print": 1,
    "read": 1,
    "report": 1,

@@ -1,9 +1,13 @@
 import frappe
 from frappe.model.document import Document
+from property_management.property.validation import validate_date_range, validate_leaf_unit
 
 
 class Bill(Document):
 	def validate(self):
+		validate_date_range(self.period_start, self.period_end)
+		for row in self.details:
+			validate_leaf_unit(row.property_unit)
 		self.total_amount = sum(row.amount for row in self.details)
 		self.balance_amount = self.total_amount - (self.paid_amount or 0)
 
@@ -16,11 +20,10 @@ class Bill(Document):
 	def on_cancel(self):
 		_rollback_billing_progress(self)
 
-	def before_delete(self):
-		_assert_latest_bill(self)
-
 	def on_trash(self):
-		_rollback_billing_progress(self)
+		if self.docstatus != 2:
+			_assert_latest_bill(self)
+			_rollback_billing_progress(self)
 
 	def update_bill_status(self):
 		if (self.balance_amount or 0) <= 0:
@@ -69,37 +72,44 @@ def _assert_latest_bill(bill):
 
 def _rollback_billing_progress(bill):
 	"""删除/取消后，将 PBR 进度回退到剩余账单的最新 period_end。"""
-	period_end = frappe.utils.getdate(bill.period_end)
-
 	# 去重，每个 (property_unit, fee_item) 只处理一次
 	combos = {(row.property_unit, row.fee_item) for row in bill.details if row.property_unit and row.fee_item}
 
 	for property_unit, fee_item in combos:
-		# 找有效的 PBR（已提交且未过期）
+		# 只重算与本账单收费方、账期相交的收费关系，包含已结束的历史关系。
 		relations = frappe.db.sql(
 			"""
-			SELECT name FROM `tabProperty Billing Relation`
+			SELECT name, start_date, end_date FROM `tabProperty Billing Relation`
 			WHERE property_unit = %(unit)s
 			  AND docstatus = 1
-			  AND (end_date IS NULL OR end_date >= %(period_end)s)
+			  AND bill_to_party = %(party)s
+			  AND start_date <= %(period_end)s
+			  AND (end_date IS NULL OR end_date >= %(period_start)s)
 			""",
-			{"unit": property_unit, "period_end": period_end},
+			{"unit": property_unit, "party": bill.bill_to_party,
+			 "period_start": bill.period_start, "period_end": bill.period_end},
 			as_dict=True,
 		)
 
 		for rel in relations:
-			# 从剩余有效账单重算该 (property_unit, fee_item) 的最大 period_end
+			# 从本关系区间内的剩余有效账单重算进度，避免混入其他租客或变更链。
 			row = frappe.db.sql(
 				"""
-				SELECT MAX(b.period_end) AS max_period_end
+				SELECT MAX(CASE
+				    WHEN %(relation_end)s IS NOT NULL AND b.period_end > %(relation_end)s
+				    THEN %(relation_end)s ELSE b.period_end END) AS max_period_end
 				FROM `tabBill` b
 				JOIN `tabBill Detail` bd ON bd.parent = b.name
 				WHERE bd.property_unit = %(unit)s
 				  AND bd.fee_item = %(fee_item)s
 				  AND b.name != %(self)s
 				  AND b.docstatus != 2
+				  AND b.bill_to_party = %(party)s
+				  AND b.period_end >= %(relation_start)s
+				  AND (%(relation_end)s IS NULL OR b.period_start <= %(relation_end)s)
 				""",
-				{"unit": property_unit, "fee_item": fee_item, "self": bill.name},
+				{"unit": property_unit, "fee_item": fee_item, "self": bill.name,
+				 "party": bill.bill_to_party, "relation_start": rel.start_date, "relation_end": rel.end_date},
 				as_dict=True,
 			)
 			new_last_date = row[0].max_period_end if row else None

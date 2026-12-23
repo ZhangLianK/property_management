@@ -65,6 +65,8 @@ def download_template():
 
 @frappe.whitelist()
 def upload_property_units(file_url, skip_existing=1):
+	for doctype in ("Property Unit", "Property Project", "Community"):
+		frappe.has_permission(doctype, "create", throw=True)
 	skip_existing = frappe.utils.cint(skip_existing)
 
 	file_doc = frappe.get_doc("File", {"file_url": file_url})

@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import frappe
 from frappe.utils.nestedset import NestedSet
 
@@ -146,7 +148,8 @@ def _search_units(txt, start, page_len, is_group=None, node_type=None):
 		if node_type is not None and r.node_type != node_type:
 			continue
 		full_path = get_full_path(r.name)
-		if txt_lower and txt_lower not in full_path.lower():
+		# Frappe validates a selected Link by querying its document name again.
+		if txt_lower and txt_lower not in r.name.lower() and txt_lower not in full_path.lower():
 			continue
 		results.append((r.name, full_path))
 
@@ -209,6 +212,8 @@ def bulk_create_owner_pbr(units, start_date, end_date=None):
 	返回 {created, skipped, errors}
 	"""
 	import json
+	frappe.has_permission("Property Billing Relation", "create", throw=True)
+	frappe.has_permission("Property Billing Relation", "submit", throw=True)
 	if isinstance(units, str):
 		units = json.loads(units)
 
@@ -224,6 +229,8 @@ def bulk_create_owner_pbr(units, start_date, end_date=None):
 			skipped += 1
 			continue
 
+		save_point = "owner_relation_" + uuid4().hex
+		frappe.db.savepoint(save_point)
 		try:
 			pbr = frappe.get_doc({
 				"doctype": "Property Billing Relation",
@@ -233,14 +240,16 @@ def bulk_create_owner_pbr(units, start_date, end_date=None):
 				"start_date": start_date,
 				"end_date": end_date or None,
 			})
-			pbr.insert(ignore_permissions=True)
+			pbr.insert()
 			pbr.submit()
 			created += 1
 		except Exception as e:
+			frappe.db.rollback(save_point=save_point)
 			errors.append({
 				"property_unit": property_unit,
 				"error": str(e),
 			})
+		finally:
+			frappe.db.release_savepoint(save_point)
 
-	frappe.db.commit()
 	return {"created": created, "skipped": skipped, "errors": errors}

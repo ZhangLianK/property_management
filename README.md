@@ -89,6 +89,8 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 
 资产树使用本应用专用的节点查询接口；根节点通过标准“未设置”筛选兼容 NULL 和空字符串，分支查询按父节点匹配，保持读取权限检查并返回全部子节点。避免将 SQL 表达式作为筛选字段传入 Frappe v16。其他 DocType 使用框架标准树查询；展开全部和移动节点继续使用同一资产树接口。CSV 上传成功后刷新当前树或列表视图。
 
+资产 Link 下拉查询同时匹配资产编号和完整地址。选中后，Frappe v16 会用编号再次校验，查询仍能返回同一资产并正常回填表单；叶子节点、分组节点及指定节点类型的选择限制保持有效。该查询供收费关系、租约、账单明细、费用分配和出账相关入口共用。
+
 **树索引维护：** 新增、移动及删除节点时自动维护 `lft/rgt` 索引；移动分组时同步更新其后代的完整地址，整个操作使用同一事务。叶子节点和空分组可按标准流程删除，有子节点的分组会被阻止直接删除。
 
 已有站点更新应用后执行 `bench --site <site> migrate`，升级补丁会重建资产树索引并同步 `old_parent`，保留资产业务字段及编号。新安装时由节点创建流程自动生成索引。
@@ -123,6 +125,7 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
   1. 为每个资产单位创建资产收费关系（Property Billing Relation）
   2. 自动创建对应的 Fee Item、Fee Rule 和 Fee Assignment
 - 取消租约时自动取消所有对应的收费关系和费用分配
+- 保存和提交时在服务端校验资产存在且为叶子节点、结束日期不早于开始日期；已提交租约的更新也校验日期范围。
 
 **操作菜单（已提交的租约）：**
 
@@ -143,6 +146,7 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 
 - 变更后新租约通过 `previous_lease` 字段链接到原租约，形成租约变更链
 - 续期/提前结束会沿 `previous_lease` 链向上追溯，更新整条链上与当前 `end_date` 一致的 PBR 和 FA
+- 租约变更、续期及提前结束接口校验原租约的读取和修改权限，只允许操作已提交租约；变更还需要新租约的创建、提交权限。新结束日期不能早于租约开始日期，变更生效日期必须晚于原开始日期且不晚于原结束日期。租约、收费关系和费用配置使用同一请求事务，失败时由框架统一回滚。
 
 **字段说明：**
 
@@ -168,7 +172,8 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 绑定资产与收费方，记录谁负责支付哪个资产的费用，是账单生成的核心数据来源。
 
 - `relation_type`：Owner（业主）/ Tenant（租户）/ Other
-- `end_date` 为空表示当前有效
+- `end_date` 为空表示不设结束日期
+- 服务端校验资产存在且为叶子节点，开始日期必填，结束日期不能早于开始日期；保存、提交及已提交单据更新均执行校验，标准导入和业务接口使用同一校验。
 - 提交时自动处理日期冲突：系统会找出同一资产下所有与新关系**日期有交集**的已提交 PBR，统一将其截止日期写为`新关系 start_date 前一天`
 - 新关系的 `start_date` 必须严格晚于所有冲突记录的 `start_date`，否则提交报错
 - 上述自动截止逻辑对所有来源（手动创建、租约提交、批量生成）一致生效
@@ -195,6 +200,7 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 - `billing_cycle`：按月 / 按季 / 按年
 - 规则标题（`title`）由系统自动生成：`费项 计算方式 单价/周期`
 - 通过 Lease 提交时自动创建（固定金额类型）
+- 阶梯子表使用 `min_value`、`max_value` 和 `unit_price`。按起始值升序匹配，起始和截止值都包含；相邻阶梯边界重合时优先取起始值较小的一档，相同起始值按子表顺序匹配。截止值为空或0表示无上限，匹配到的0单价有效；没有匹配阶梯或资产未填写面积时报告错误，不推进出账进度。
 
 #### Fee Assignment（费用分配）
 将 Fee Rule 绑定到具体资产，提交后参与账单生成。
@@ -202,6 +208,9 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 - 同一资产同一 fee_item 不允许日期重叠（提交时校验）
 - 通过租约创建的 FA，`end_date` 字段只读
 - `source_lease` 记录来源租约
+- 服务端统一校验叶子资产和日期范围，覆盖草稿保存、提交、已提交单据更新及标准导入。
+
+费用分配工具在执行前校验每条收费规则存在、启用且属于所选费用项目，并校验开始和结束日期。每个资产与费用项目的旧配置截止、新配置创建及提交共用保存点；单项失败会完整回滚，其他项目继续执行。`created`、`updated` 只统计成功提交的新配置及对应的旧配置截止。配置和批量取消接口校验创建、提交、修改或取消权限，资产范围按读取权限筛选。
 
 ---
 
@@ -220,12 +229,16 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 | 已生成账单 / 已跳过 / 错误数量 | 执行结果统计（只读） |
 
 - Connections 区域"账单"分组下显示所有由本次出账生成的 Bill，方便追溯
+- 支持补历史账单：收费关系和费用配置即使已经结束，仍按其有效区间与目标账期参与计算，不按执行当天排除。账期截断至收费关系、费用配置及目标日期中的最早结束日；已出账进度用于避免重复生成。按收费方出账时只处理所选收费方的关系。
 
 #### Bill（账单）
 系统生成的收费账单，包含明细子表（Bill Detail）。
 
 - 相同收费方、相同账期的多个资产明细自动合并到一张账单
 - 草稿账单可追加明细；已提交账单不可追加
+- 账单保存和提交时校验明细资产为叶子节点，账期结束日期不能早于开始日期。
+- 账单保存与对应 Billing Progress Item 更新共用保存点，全部成功后才推进进度。已提交账单冲突、保存或进度更新失败时，该账期保留重试能力；同一收费关系和费用项目的后续账期停止生成，避免跨过失败账期。其他不受影响的账单可继续生成。
+- 出账工具校验出账记录的创建、修改权限、账单的创建、修改权限及目标档案的读取权限，执行结果只统计实际保存成功的账单。业务函数不自行提交，由请求或后台调用方统一提交事务。
 - `bill_generation` 字段记录该账单由哪条出账记录生成（只读，不可复制）
 - Connections 区域"收款"分组下显示核销了本账单的所有 Property Payment 及数量
 
@@ -250,11 +263,11 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 
 **账单删除 / 取消约束：**
 
-系统要求按账期倒序逐张操作，不允许跳过中间账期。在取消或删除账单之前，系统会检查同一资产同一收费项目下是否存在比本账单账期更晚的有效账单（`docstatus != 2`）。若存在，操作被阻止并提示用户先处理更晚的账单。
+系统要求按账期倒序逐张操作，不允许跳过中间账期。取消账单时、以及通过标准删除流程删除草稿时，系统会检查同一资产同一收费项目下是否存在比本账单账期更晚的有效账单（`docstatus != 2`）。若存在，操作被阻止并提示用户先处理更晚的账单。删除检查在标准 `on_trash` 钩子中执行，并在进度回滚之前完成。已取消账单可直接删除，不再回滚进度。
 
 **账单删除 / 取消后的进度回滚：**
 
-取消或删除账单后，系统自动重新计算受影响的 `(property_unit, fee_item)` 组合在剩余有效账单中的最大 `period_end`，并更新 Property Billing Relation 中对应的 Billing Progress Item：
+取消账单或删除草稿后，系统按资产、费用项目、收费方及收费关系有效区间，重新计算剩余有效账单的最大账期结束日期，并更新对应的 Billing Progress Item。包括已经结束的历史收费关系；不同租客及同一收费方的不同关系区间分别计算，进度不超过该关系结束日期：
 - 若剩余账单中仍有记录，将 `last_billed_date` 更新为新的最大 `period_end`
 - 若剩余账单中已无记录，直接删除该 Billing Progress Item（进度归零）
 
@@ -304,7 +317,9 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 登记实际收款记录，提交后自动核销对应账单。
 
 - 一张收款单可核销多张账单
-- 提交时校验：所有账单核销金额之和必须等于收款总额
+- 服务端校验收款总额和每行核销金额为正金额、账单不可重复且必须已提交，账单实际收费方必须与收款单一致，核销金额不能超过当前余额。无需核销的账单行应删除。
+- 所有账单核销金额之和必须等于收款总额，比较和回写使用金额字段精度，避免小数误差。当前收款单用于账单核销，收款总额须全部分配，不支持未分配的预收款。
+- 提交时按账单编号排序加行锁，重新读取已收金额和余额，拒绝超过余额的旧草稿；取消时反向核销并校验金额范围。账单查询接口按读取权限返回数据。
 - 提交后自动更新各账单的 `paid_amount`、`balance_amount`、`bill_status`
 
 **从账单跳转新建收款单：**
@@ -398,7 +413,27 @@ Parking,华南项目,,南山小区,,地下车库,,A01,,,Active
 
 上传完成后弹出汇总，显示新建数量、跳过数量（已存在节点）及错误明细。
 
+自定义主数据上传接口要求 Property Unit、Property Project 和 Community 的创建权限；批量业主收费关系接口要求 Property Billing Relation 的创建、提交权限，并执行标准单据权限检查。
+
+批量业主收费关系使用与表单、标准导入相同的叶子资产和日期校验。每行创建及提交共用保存点，失败行完整回滚并返回错误，其他有效行继续创建；事务由调用方统一提交。
+
 ---
+
+## 标准批量数据导入
+
+所有可独立导入的业务 DocType 已启用“允许导入”，并为已有的 System Manager 权限行开启“导入”权限：
+
+- 资产档案：Property Project、Community、Owner、Property Unit、Bill To Party、Property Billing Relation、Lease。
+- 收费与账单：Fee Item、Fee Rule、Fee Assignment、Bill、Bill Generation、Bill Generation Schedule。
+- 收款：Property Payment。
+
+在列表页通过“新建”下拉菜单或菜单中的“导入”进入 Frappe 标准 Data Import，也可直接打开“数据导入”。下载模板后填写 CSV/Excel，选择“插入新记录”或“更新已有记录”并导入。更新记录须使用真实单据编号；Link 字段填写关联记录编号。资产标准导入按父子关系填写，原有树页面“上传主数据”功能保留。
+
+Bill Detail、Lease Property Item、Payment Bill Item、Fee Rule Tier 等子表随父单据模板一起导入，不提供独立导入入口。Bill Generation Tool、Fee Assignment Tool 是单例工具，Frappe 不支持标准批量导入。
+
+导入继续执行 DocType 原有的校验、保存和提交逻辑；可提交单据默认作为草稿导入，只有在 Data Import 勾选“导入后提交”时才提交。已提交单据的更新仍受字段及业务校验限制。未新增角色或扩大其他权限。
+
+新安装自动包含这些设置；已有站点更新应用后执行 migrate 同步，再 clear-cache 并刷新页面。
 
 ## Installation
 

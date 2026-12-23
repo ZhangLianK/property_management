@@ -1,6 +1,7 @@
 import frappe
 from frappe.model.document import Document
 from frappe.utils import getdate, add_days
+from property_management.property.validation import validate_date_range, validate_leaf_unit
 
 # 付款周期 → 月数
 CYCLE_MONTHS = {"按月": 1, "按季": 3, "按年": 12}
@@ -9,15 +10,26 @@ CYCLE_MONTHS = {"按月": 1, "按季": 3, "按年": 12}
 @frappe.whitelist()
 def get_leaf_units(group_unit):
 	from frappe.utils.nestedset import get_descendants_of
+	frappe.get_doc("Property Unit", group_unit).check_permission("read")
 	descendants = get_descendants_of("Property Unit", group_unit, ignore_permissions=True)
 	if not descendants:
 		return []
-	return frappe.db.get_all(
+	return frappe.get_list(
 		"Property Unit",
 		filters={"name": ["in", descendants], "is_group": 0},
 		fields=["name", "unit_name", "node_type"],
 		order_by="unit_name",
+		limit_page_length=0,
 	)
+
+
+def _get_editable_lease(source_lease):
+	lease = frappe.get_doc("Lease", source_lease)
+	lease.check_permission("read")
+	lease.check_permission("write")
+	if lease.docstatus != 1:
+		frappe.throw("只有已提交的租约可以变更、续期或提前结束。")
+	return lease
 
 
 @frappe.whitelist()
@@ -31,14 +43,24 @@ def renew_lease(source_lease, change_date, change_type, new_tenant=None, propert
 	properties 参数：[{"property_unit": ..., "rent_amount": ...}, ...]
 	"""
 	import json
+	old_lease = _get_editable_lease(source_lease)
+	if change_type not in ("rent", "tenant", "both"):
+		frappe.throw("无效的租约变更类型。")
+	if not change_date:
+		frappe.throw("请填写变更生效日期。")
 	if isinstance(properties, str):
 		properties = json.loads(properties) if properties else []
 
 	change_date = getdate(change_date)
 	old_end = add_days(change_date, -1)
-	old_lease = frappe.get_doc("Lease", source_lease)
+	if change_date <= getdate(old_lease.start_date) or (
+		old_lease.end_date and change_date > getdate(old_lease.end_date)
+	):
+		frappe.throw("变更生效日期必须晚于租约开始日期，且不能晚于结束日期。")
+	if change_type in ("tenant", "both") and not new_tenant:
+		frappe.throw("请填写新租客。")
 
-	effective_new_tenant = new_tenant if new_tenant else old_lease.tenant_name
+	effective_new_tenant = old_lease.tenant_name if change_type == "rent" else new_tenant
 
 	# 创建新租约
 	prop_rows = []
@@ -62,7 +84,9 @@ def renew_lease(source_lease, change_date, change_type, new_tenant=None, propert
 		"previous_lease": source_lease,
 		"properties": prop_rows,
 	})
-	new_lease.insert(ignore_permissions=True)
+	new_lease.check_permission("create")
+	new_lease.check_permission("submit")
+	new_lease.insert()
 
 	if change_type == "rent":
 		# 先截止旧 FA（PBR 不动），再提交新租约创建新 FA
@@ -72,7 +96,6 @@ def renew_lease(source_lease, change_date, change_type, new_tenant=None, propert
 			pluck="name",
 		):
 			frappe.db.set_value("Fee Assignment", fa, "end_date", old_end)
-		frappe.db.commit()
 		new_lease._skip_pbr_creation = True
 		new_lease.submit()
 
@@ -84,7 +107,6 @@ def renew_lease(source_lease, change_date, change_type, new_tenant=None, propert
 			pluck="name",
 		):
 			frappe.db.set_value("Fee Assignment", fa, "end_date", old_end)
-		frappe.db.commit()
 		new_lease._reuse_fee_rule = True
 		new_lease.submit()
 
@@ -96,12 +118,10 @@ def renew_lease(source_lease, change_date, change_type, new_tenant=None, propert
 			pluck="name",
 		):
 			frappe.db.set_value("Fee Assignment", fa, "end_date", old_end)
-		frappe.db.commit()
 		new_lease.submit()
 
 	# 回写旧租约 end_date
 	frappe.db.set_value("Lease", source_lease, "end_date", old_end)
-	frappe.db.commit()
 	return new_lease.name
 
 
@@ -112,8 +132,12 @@ def extend_lease(source_lease, new_end_date):
 	若当前租约自己有 PBR（换租客场景），直接更新；
 	若没有（只改租金场景），沿 previous_lease 链向上找到有 PBR 的祖先租约。
 	"""
+	old_lease = _get_editable_lease(source_lease)
+	if not new_end_date:
+		frappe.throw("请填写新的结束日期。")
 	new_end_date = getdate(new_end_date)
-	old_lease = frappe.get_doc("Lease", source_lease)
+	if new_end_date < getdate(old_lease.start_date):
+		frappe.throw("结束日期不能早于租约开始日期。")
 	old_end = getdate(old_lease.end_date) if old_lease.end_date else None
 
 	# 更新租约 end_date
@@ -150,19 +174,21 @@ def extend_lease(source_lease, new_end_date):
 	for fa in frappe.get_all("Fee Assignment", filters=fa_filters, pluck="name"):
 		frappe.db.set_value("Fee Assignment", fa, "end_date", new_end_date)
 
-	frappe.db.commit()
 	return new_end_date
 
 
 class Lease(Document):
 	def validate(self):
+		validate_date_range(self.start_date, self.end_date)
 		seen = set()
 		for row in self.properties:
 			if row.property_unit in seen:
 				frappe.throw(f"资产单位 {row.property_unit} 重复出现，请检查租赁资产列表。")
 			seen.add(row.property_unit)
-			if frappe.db.get_value("Property Unit", row.property_unit, "is_group"):
-				frappe.throw(f"{row.property_unit} 是分组节点，不能作为租赁资产，请选择具体的资产单位。")
+			validate_leaf_unit(row.property_unit)
+
+	def before_update_after_submit(self):
+		self.validate()
 
 	def on_submit(self):
 		btp = self.tenant_name

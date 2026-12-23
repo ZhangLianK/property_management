@@ -1,5 +1,7 @@
+from uuid import uuid4
+
 import frappe
-from frappe.utils import getdate, add_days, add_months, today as get_today
+from frappe.utils import getdate, add_days, add_months
 
 CYCLE_MONTHS = {"按月": 1, "按季": 3, "按年": 12}
 
@@ -14,7 +16,6 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
     返回 {generated, skipped, errors}
     """
     target_end_date = getdate(target_end_date)
-    today = getdate(get_today())
 
     units = _collect_leaf_units(target_type, target_value)
     if not units:
@@ -24,29 +25,26 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
 
     # bill_buffer: {(bill_to_party, period_start, period_end): [detail_rows]}
     bill_buffer = {}
-    # progress_updates: [(relation_name, fee_item, fee_rule_name, period_end)]
-    progress_updates = []
+    # 进度按实际账单分组，和账单写入共用保存点。
+    progress_updates = {}
     errors = []
     skipped = 0
 
     for unit_name in units:
         # 查该资产所有已提交的 PBR，start_date <= target_end_date，按时间升序
-        all_relations = frappe.db.get_all(
+        relation_filters = {
+            "property_unit": unit_name,
+            "docstatus": 1,
+            "start_date": ["<=", target_end_date],
+        }
+        if target_type == "Bill To Party":
+            relation_filters["bill_to_party"] = target_value
+        relations = frappe.db.get_all(
             "Property Billing Relation",
-            filters={
-                "property_unit": unit_name,
-                "docstatus": 1,
-                "start_date": ["<=", target_end_date],
-            },
+            filters=relation_filters,
             fields=["name", "bill_to_party", "start_date", "end_date", "relation_type"],
             order_by="start_date asc",
         )
-        # 过滤：end_date 为空（长期有效）或 end_date >= today（未提前终止）
-        relations = [
-            r for r in all_relations
-            if not r.end_date or getdate(r.end_date) >= today
-        ]
-
         if not relations:
             errors.append({
                 "property_unit": unit_name,
@@ -56,7 +54,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
             continue
 
         # 查该资产所有已提交的 FA，start_date <= target_end_date，按 start_date 升序
-        all_assignments_raw = frappe.db.get_all(
+        all_assignments = frappe.db.get_all(
             "Fee Assignment",
             filters={
                 "property_unit": unit_name,
@@ -66,12 +64,6 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
             fields=["name", "fee_item", "fee_rule", "start_date", "end_date"],
             order_by="start_date asc",
         )
-        # FA 过滤：end_date 为空或 end_date >= today
-        all_assignments = [
-            a for a in all_assignments_raw
-            if not a.end_date or getdate(a.end_date) >= today
-        ]
-
         if not all_assignments:
             skipped += 1
             errors.append({
@@ -131,6 +123,15 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
 
                 # 遍历该 fee_item 的每个 FA 分段
                 for assignment in fa_list:
+                    assign_start = getdate(assignment.start_date)
+                    assign_end = getdate(assignment.end_date) if assignment.end_date else None
+
+                    # 先跳过已完整出账的配置，再校验本次实际需要的规则。
+                    effective_end = min(assign_end, window_end) if assign_end else window_end
+                    period_start = max(period_start, assign_start)
+                    if period_start > effective_end:
+                        continue
+
                     fee_rule_name = assignment.fee_rule
                     if not fee_rule_name:
                         errors.append({
@@ -138,7 +139,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                             "fee_item": fee_item,
                             "error_message": "Fee Assignment 没有关联 Fee Rule",
                         })
-                        continue
+                        break
 
                     fee_rule = _get_fee_rule(fee_rule_name)
                     if not fee_rule:
@@ -147,23 +148,10 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                             "fee_item": fee_item,
                             "error_message": f"Fee Rule {fee_rule_name} 不存在或未启用",
                         })
-                        continue
-
-                    assign_start = getdate(assignment.start_date)
-                    assign_end = getdate(assignment.end_date) if assignment.end_date else None
-
-                    # 本 FA 在 PBR 窗口内的有效终止日
-                    effective_end = min(assign_end, window_end) if assign_end else window_end
-
-                    # period_start 不能早于本 FA 开始日
-                    if period_start < assign_start:
-                        period_start = assign_start
-
-                    # period_start 超过本 FA 有效期，跳到下一个 FA
-                    if period_start > effective_end:
-                        continue
+                        break
 
                     # 循环生成完整账期
+                    calculation_failed = False
                     while period_start <= effective_end:
                         # 自然账期终止日：start + N个月 - 1天
                         natural_end = _calc_period_end(period_start, fee_rule.billing_cycle)
@@ -179,6 +167,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                                     "fee_item": fee_item,
                                     "error_message": str(e),
                                 })
+                                calculation_failed = True
                                 break
                         else:
                             # 不完整账期：截断到 effective_end，按天折算金额
@@ -191,6 +180,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                                     "fee_item": fee_item,
                                     "error_message": str(e),
                                 })
+                                calculation_failed = True
                                 break
                             full_days = (natural_end - period_start).days + 1
                             actual_days = (period_end - period_start).days + 1
@@ -208,7 +198,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
 
                         key = (bill_to_party, str(period_start), str(period_end))
                         bill_buffer.setdefault(key, []).append(detail)
-                        progress_updates.append((relation.name, fee_item, fee_rule_name, period_end))
+                        progress_updates.setdefault(key, []).append((relation.name, fee_item, fee_rule_name, period_end))
                         generated_any = True
 
                         if natural_end <= effective_end:
@@ -218,6 +208,8 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                             # 不完整账期已出完，退出本 FA 循环
                             period_start = add_days(period_end, 1)
                             break
+                    if calculation_failed:
+                        break
 
             if not generated_any:
                 skipped += 1
@@ -230,18 +222,34 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
     # 创建 Bill 记录
     generated = 0
     bill_errors = []
-    for (bill_to_party, period_start, period_end), details in bill_buffer.items():
+    blocked_progress = set()
+    # 先写早期账单；失败后阻止同一关系/费项跨过该期推进进度。
+    for key in sorted(bill_buffer, key=lambda key: (key[1], key[2], key[0])):
+        bill_to_party, period_start, period_end = key
+        details = bill_buffer[key]
+        updates = progress_updates[key]
+        streams = {(rel_name, fee_item) for rel_name, fee_item, _, _ in updates}
+        if streams & blocked_progress:
+            blocked_progress.update(streams)
+            bill_errors.append({
+                "property_unit": "", "fee_item": "",
+                "error_message": f"跳过账单 {bill_to_party} {period_start}~{period_end}：较早账期出账失败，请修复后重试",
+            })
+            continue
+        save_point = "generate_bill_" + uuid4().hex
+        frappe.db.savepoint(save_point)
         try:
             existing = frappe.db.get_value(
                 "Bill",
                 {"bill_to_party": bill_to_party, "period_start": period_start, "period_end": period_end, "docstatus": 0},
                 "name",
+                for_update=True,
             )
             if existing:
                 bill = frappe.get_doc("Bill", existing)
                 for d in details:
                     bill.append("details", d)
-                bill.save(ignore_permissions=True)
+                bill.save()
             else:
                 submitted = frappe.db.get_value(
                     "Bill",
@@ -249,12 +257,7 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                     "name",
                 )
                 if submitted:
-                    bill_errors.append({
-                        "property_unit": "",
-                        "fee_item": "",
-                        "error_message": f"账单 {submitted}（{bill_to_party} {period_start}~{period_end}）已提交，不可追加",
-                    })
-                    continue
+                    raise ValueError(f"账单 {submitted}（{bill_to_party} {period_start}~{period_end}）已提交，不可追加")
                 bill = frappe.get_doc({
                     "doctype": "Bill",
                     "bill_to_party": bill_to_party,
@@ -263,27 +266,27 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
                     "bill_generation": bill_generation_name,
                     "details": details,
                 })
-                bill.insert(ignore_permissions=True)
+                bill.insert()
+            best_progress = {}
+            for rel_name, fee_item, fee_rule_name, last_date in updates:
+                stream = (rel_name, fee_item)
+                if stream not in best_progress or last_date > best_progress[stream][1]:
+                    best_progress[stream] = (fee_rule_name, last_date)
+            for (rel_name, fee_item), (fee_rule_name, last_date) in best_progress.items():
+                _update_billing_progress(rel_name, fee_item, fee_rule_name, last_date)
             generated += 1
         except Exception as e:
+            frappe.db.rollback(save_point=save_point)
+            blocked_progress.update(streams)
             bill_errors.append({
                 "property_unit": "",
                 "fee_item": "",
                 "error_message": f"创建账单 {bill_to_party} {period_start}~{period_end} 失败：{e}",
             })
+        finally:
+            frappe.db.release_savepoint(save_point)
 
     errors.extend(bill_errors)
-
-    # 更新 Billing Progress：每个 (relation, fee_item) 取最大 period_end
-    best_progress = {}
-    for rel_name, fee_item, fee_rule_name, period_end in progress_updates:
-        key = (rel_name, fee_item)
-        existing_end = best_progress.get(key, {}).get("period_end")
-        if not existing_end or period_end > getdate(existing_end):
-            best_progress[key] = {"fee_rule": fee_rule_name, "period_end": period_end}
-
-    for (rel_name, fee_item), val in best_progress.items():
-        _update_billing_progress(rel_name, fee_item, val["fee_rule"], val["period_end"])
 
     # 更新 Bill Generation 记录
     if bill_generation_name:
@@ -295,11 +298,10 @@ def generate_bills(target_type, target_value, target_end_date, bill_generation_n
             bg.status = "Failed" if errors and not generated else "Generated"
             for e in errors:
                 bg.append("errors", e)
-            bg.save(ignore_permissions=True)
+            bg.save()
         except Exception:
             pass
 
-    frappe.db.commit()
     return {"generated": generated, "skipped": skipped, "errors": errors}
 
 
@@ -358,8 +360,8 @@ def _get_fee_rule(fee_rule_name):
         rule.tiers = frappe.db.get_all(
             "Fee Rule Tier",
             filters={"parent": fee_rule_name},
-            fields=["min_area", "max_area", "unit_price"],
-            order_by="min_area",
+            fields=["min_value", "max_value", "unit_price"],
+            order_by="min_value asc, idx asc",
         )
     return rule
 
@@ -382,14 +384,14 @@ def _calc_amount(fee_rule, unit_name):
         if method == "按面积":
             return area * fee_rule.unit_price, area, fee_rule.unit_price
         else:
-            unit_price = 0
+            unit_price = None
             for tier in (fee_rule.tiers or []):
-                min_a = tier.min_area or 0
-                max_a = tier.max_area or float("inf")
+                min_a = tier.min_value or 0
+                max_a = tier.max_value or float("inf")
                 if min_a <= area <= max_a:
                     unit_price = tier.unit_price
                     break
-            if not unit_price:
+            if unit_price is None:
                 raise ValueError(f"资产 {unit_name} 面积 {area} 未匹配到任何阶梯定价")
             return area * unit_price, area, unit_price
     raise ValueError(f"未知计算方式：{method}")
