@@ -33,10 +33,12 @@ frappe.ui.form.on("Bill", {
 			}, __("创建"));
 		}
 
-		if (frm.doc.docstatus === 1) {
+		if (frm.doc.docstatus === 1 && frappe.model.can_read("Property Payment")) {
 			frappe.db.get_list("Payment Bill Item", {
-				filters: { bill: frm.doc.name },
+				parent_doctype: "Property Payment",
+				filters: { bill: frm.doc.name, parenttype: "Property Payment" },
 				fields: ["parent"],
+				limit: 0,
 			}).then(rows => {
 				const count = new Set(rows.map(r => r.parent)).size;
 				if (!count) return;

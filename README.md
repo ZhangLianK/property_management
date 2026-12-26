@@ -240,7 +240,7 @@ Workspace 定义位于 `property_management/property/workspace/property_manageme
 - 账单保存与对应 Billing Progress Item 更新共用保存点，全部成功后才推进进度。已提交账单冲突、保存或进度更新失败时，该账期保留重试能力；同一收费关系和费用项目的后续账期停止生成，避免跨过失败账期。其他不受影响的账单可继续生成。
 - 出账工具校验出账记录的创建、修改权限、账单的创建、修改权限及目标档案的读取权限，执行结果只统计实际保存成功的账单。业务函数不自行提交，由请求或后台调用方统一提交事务。
 - `bill_generation` 字段记录该账单由哪条出账记录生成（只读，不可复制）
-- Connections 区域"收款"分组下显示核销了本账单的所有 Property Payment 及数量
+- Connections 区域"收款"分组下显示核销了本账单的所有 Property Payment 及数量。关联收款计数查询指定 Property Payment 父单据上下文，继承收款单权限并完整统计；没有收款单读取权限时不发起该计数查询。
 
 **账单状态：**
 
